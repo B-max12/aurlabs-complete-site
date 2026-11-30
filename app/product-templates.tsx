@@ -427,6 +427,31 @@ function ProductOverviewAndDownloads({
         </section>
       )}
 
+      {product.slug === "dear-diary" && (
+        <section className="pl-about" aria-label="Dear Diary app purpose and account access">
+          <div className="pl-about-inner prose">
+            <h2>How Dear Diary Works</h2>
+            <p>
+              <strong>Dear Diary</strong> is a secure, private digital journaling application. It
+              allows users to write daily entries, track their mood, and reflect on their thoughts.
+              We use Google Sign-In to securely authenticate users and save your private diary
+              entries to your account.
+            </p>
+            <p>
+              Read our{" "}
+              <Link href={product.privacyPolicy?.trim() ? "/dear-diary/privacy" : "/privacy"}>
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href={product.termsOfUse?.trim() ? "/dear-diary/terms" : "/terms"}>
+                Terms of Use
+              </Link>{" "}
+              to learn how your data is protected.
+            </p>
+          </div>
+        </section>
+      )}
+
       {product.screenshots.length > 1 && (
         <section className="pl-screenshots">
           <h2>Screenshots</h2>
