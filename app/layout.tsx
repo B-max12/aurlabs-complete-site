@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
   },
+  verification: {
+    google: "bVQ94t2r108cDEev6pYfOaW0zqL5cc125pylWS8I4Ag",
+  },
   alternates: {
     types: {
       "application/rss+xml": "/feed.xml",
