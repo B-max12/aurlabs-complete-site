@@ -53,8 +53,6 @@ const PROVIDERS: [Provider, string, () => ReactNode][] = [
   ["azure", "Continue with Microsoft", MicrosoftIcon],
 ];
 
-const POPUP_SEEN_KEY = "aur-welcome-popup-v1";
-
 function SignInDialog({ onClose }: { onClose: () => void }) {
   const [known, setKnown] = useState<KnownVisitor | null>(() => getKnownVisitor());
   const [mode, setMode] = useState<"start" | "login">(() => (getKnownVisitor() ? "login" : "start"));
@@ -279,19 +277,6 @@ export function AccountMenu() {
       if (n) {
         setNotice(n);
         window.setTimeout(() => setNotice(null), 6000);
-        return;
-      }
-      if (!getVisitor() && !location.pathname.startsWith("/admin")) {
-        try {
-          if (sessionStorage.getItem(POPUP_SEEN_KEY) !== "1") {
-            sessionStorage.setItem(POPUP_SEEN_KEY, "1");
-            window.setTimeout(() => {
-              if (!getVisitor()) setDialog(true);
-            }, 900);
-          }
-        } catch {
-          /* ignore */
-        }
       }
     });
   }, []);
