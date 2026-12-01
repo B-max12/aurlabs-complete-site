@@ -748,6 +748,15 @@ export function MobileAppTemplate({
           </span>
           <h1>{product.name}</h1>
           <p className="pl-tagline">{cleanDisplayText(product.tagline)}</p>
+          {product.slug === "dear-diary" && (
+            <p className="pl-description" style={{ fontWeight: 500 }}>
+              Dear Diary is a secure, private digital journaling application. It allows users to
+              write daily entries, track their mood, and reflect on their thoughts. We use Google
+              Sign-In to securely authenticate users and save your private diary entries to your
+              account. No sign-in is needed to read this page or our{" "}
+              <Link href="/dear-diary/privacy">Privacy Policy</Link>.
+            </p>
+          )}
           <p className="pl-description">{cleanDisplayText(product.description.split("\n\n")[0])}</p>
 
           <PrimaryCtaBlock product={product} detected={detected} platform={platform} />

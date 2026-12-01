@@ -55,8 +55,8 @@ export async function generateProductLegalMetadata(
       canonical: `${SITE}/${product.slug}/${kind}`,
     },
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
   };
 }
