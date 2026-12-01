@@ -34,6 +34,7 @@ import {CommandPalette} from "./command-palette";
 import {ReleaseNotify} from "./release-notify";
 import {RichProse} from "./rich-prose";
 import "./public-theme.css";
+import "./pastel-theme.css";
 
 const socialLinks=(s:Settings)=>[["GitHub",s.githubUrl],["YouTube",s.youtubeUrl],["X",s.xUrl],["LinkedIn",s.linkedinUrl],["Instagram",s.instagramUrl],["Discord",s.discordUrl]].filter((x):x is [string,string]=>!!x[1]);
 

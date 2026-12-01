@@ -1,5 +1,6 @@
 import Link from "next/link";
 import "./public-theme.css";
+import "./pastel-theme.css";
 
 export default function NotFound() {
   return (

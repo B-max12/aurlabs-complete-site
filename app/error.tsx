@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import "./public-theme.css";
+import "./pastel-theme.css";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
