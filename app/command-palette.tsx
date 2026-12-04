@@ -80,7 +80,9 @@ export function CommandPalette({ content }: { content: SiteContent }) {
   };
 
   const allItems = useMemo<PaletteItem[]>(() => {
-    const productItems: PaletteItem[] = content.products.map((p) => ({
+    const productItems: PaletteItem[] = content.products
+      .filter((p) => p.published)
+      .map((p) => ({
       id: "prod-" + p.id,
       group: "Products",
       title: p.name,
@@ -92,26 +94,42 @@ export function CommandPalette({ content }: { content: SiteContent }) {
     }));
 
     const articleItems: PaletteItem[] = [
-      ...content.journal.map((a) => ({
-        id: "jour-" + a.id,
-        group: "Journal & Research" as const,
-        title: cleanDisplayText(a.title),
-        subtitle: cleanDisplayText(a.summary),
-        badge: a.tag,
-        href: "/journal/" + a.slug,
-        keywords: [a.title, a.summary, a.tag, "journal"].join(" ").toLowerCase(),
-        icon: "journal" as const,
-      })),
-      ...content.research.map((a) => ({
-        id: "res-" + a.id,
-        group: "Journal & Research" as const,
-        title: cleanDisplayText(a.title),
-        subtitle: cleanDisplayText(a.summary),
-        badge: a.tag,
-        href: "/research/" + a.slug,
-        keywords: [a.title, a.summary, a.tag, "research"].join(" ").toLowerCase(),
-        icon: "research" as const,
-      })),
+      ...content.journal
+        .filter((a) => a.published)
+        .map((a) => ({
+          id: "jour-" + a.id,
+          group: "Journal & Research" as const,
+          title: cleanDisplayText(a.title),
+          subtitle: cleanDisplayText(a.summary),
+          badge: a.tag,
+          href: "/journal/" + a.slug,
+          keywords: [a.title, a.summary, a.tag, "journal"].join(" ").toLowerCase(),
+          icon: "journal" as const,
+        })),
+      ...content.research
+        .filter((a) => a.published)
+        .map((a) => ({
+          id: "res-" + a.id,
+          group: "Journal & Research" as const,
+          title: cleanDisplayText(a.title),
+          subtitle: cleanDisplayText(a.summary),
+          badge: a.tag,
+          href: "/research/" + a.slug,
+          keywords: [a.title, a.summary, a.tag, "research"].join(" ").toLowerCase(),
+          icon: "research" as const,
+        })),
+      ...(content.columns || [])
+        .filter((a) => a.published)
+        .map((a) => ({
+          id: "col-" + a.id,
+          group: "Journal & Research" as const,
+          title: cleanDisplayText(a.title),
+          subtitle: cleanDisplayText(a.summary),
+          badge: "Opinion",
+          href: "/columns/" + a.slug,
+          keywords: [a.title, a.summary, a.tag, "columns", "opinion"].join(" ").toLowerCase(),
+          icon: "journal" as const,
+        })),
     ];
 
     const pageItems: PaletteItem[] = [
@@ -123,6 +141,15 @@ export function CommandPalette({ content }: { content: SiteContent }) {
         href: "/products",
         keywords: "products tools software apps cli download catalogue",
         icon: "page",
+      },
+      {
+        id: "page-columns",
+        group: "Pages & Actions",
+        title: "Columns (Opinion)",
+        subtitle: "Opinion essays and perspectives from Aur Labs",
+        href: "/columns",
+        keywords: "columns opinion essays commentary editorial",
+        icon: "journal",
       },
       {
         id: "page-about",

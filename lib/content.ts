@@ -1,11 +1,13 @@
 export const PLATFORMS = ["Windows", "macOS", "Linux", "FreeBSD", "Android", "iOS", "Web", "Other"] as const;
+export const EDITORIAL_KINDS = ["journal", "research", "columns"] as const;
+export type EditorialKind = (typeof EDITORIAL_KINDS)[number];
 export type Release = { platform: string; version: string; url: string; architecture: string; requirements: string; checksum: string; notes: string; date: string; displayName?: string; forDistros?: string };
 export type Product = { id: string; slug: string; name: string; tagline: string; description: string; category: "software" | "app" | "cli"; platforms: string[]; status: "concept" | "development" | "released"; featured: boolean; accent: "peach" | "lavender" | "mint"; visual: "notes" | "mobile" | "terminal"; features: string[]; screenshots: string[]; video?: string; repository: string; license: string; releases: Release[]; seoTitle?: string; seoDescription?: string; keyword?: string; faq?: string; privacyPolicy?: string; termsOfUse?: string; supportText?: string; legalUpdatedAt?: string; howToSteps?: string[]; updatedAt?: number; published: boolean };
-export type Article = { id: string; slug: string; title: string; summary: string; body: string; tag: string; author: string; date: string; cover: string; video?: string; references?: {label:string;url:string}[]; published: boolean };
+export type Article = { id: string; slug: string; title: string; summary: string; body: string; tag: string; author: string; date: string; publishedAt?: string; cover: string; coverAlt?: string; coverCredit?: string; seoTitle?: string; seoDescription?: string; video?: string; references?: {label:string;url:string}[]; draftOwner?: string; idempotencyKey?: string; updatedAt?: number; published: boolean };
 export type TeamMember = { id: string; name: string; role: string; bio: string; initials: string; image: string; url: string; published: boolean };
 export type Settings = { name: string; email: string; tagline: string; heroLine1: string; heroLine2: string; heroDescription: string; mission: string; about: string; introVideo?: string; donationIntro: string; donationUrl: string; donationMonthlyUrl: string; donationProvider: string; donationTransparency: string; githubUrl: string; youtubeUrl?: string; xUrl?: string; linkedinUrl?: string; instagramUrl?: string; discordUrl?: string; footerNote: string; hiring: boolean; auriGuides: Record<string,string> };
-export type SiteContent = { settings: Settings; products: Product[]; journal: Article[]; research: Article[]; team: TeamMember[] };
-export type ContentKind = "products" | "journal" | "research" | "team" | "settings";
+export type SiteContent = { settings: Settings; products: Product[]; journal: Article[]; research: Article[]; columns: Article[]; team: TeamMember[] };
+export type ContentKind = "products" | "journal" | "research" | "columns" | "team" | "settings";
 
 export const defaultContent: SiteContent = {
   settings: {
@@ -31,6 +33,7 @@ export const defaultContent: SiteContent = {
   research: [
     {id:"accessibility",slug:"making-useful-tools-more-accessible",title:"What makes a free tool truly accessible?",summary:"An open question about devices, connectivity, language, and the people software leaves out.",tag:"Research direction",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"Price is one barrier to access, but it isn’t the only one. A tool may be free and still be difficult to use on an older device, a slow connection, or with assistive technology.\n\nWe want to explore how simple interfaces, small downloads, clear language, and thoughtful platform support can make software more useful to more people.\n\nThis is a research direction, not a completed study. No findings, benchmarks, or participant results are claimed here.\n\nHave a relevant experience or an idea for an experiment? Share it through our contact page. Practical examples can help shape the questions we investigate next."}
   ],
+  columns: [],
   team: [
     {id:"awab",name:"Awab Ur Rehman",role:"Founder & CEO",bio:"Leading Aur Labs with a simple mission: make useful technology available to more people.",initials:"AR",image:"",url:"",published:true},
     {id:"nafisa",name:"Nafisa",role:"UI/UX Designer",bio:"Shaping thoughtful, approachable experiences that help people feel at home with technology.",initials:"N",image:"",url:"",published:true}

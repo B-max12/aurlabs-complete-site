@@ -21,6 +21,7 @@ export async function GET() {
       releasedProducts: content.products.filter((p) => p.status === "released").length,
       journal: content.journal.length,
       research: content.research.length,
+      columns: content.columns.length,
     },
     timestamp: new Date().toISOString(),
   });

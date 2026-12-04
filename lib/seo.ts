@@ -1,4 +1,4 @@
-import type { Product, Article } from "./content";
+import type { Product, Article, EditorialKind } from "./content";
 
 export const SITE = "https://aurlabs.online";
 
@@ -26,6 +26,14 @@ export function clip(text: string, max: number) {
 
 export const productTitle = (p: Product) => p.seoTitle?.trim() || `${p.name} — ${p.tagline} | Aur Labs`;
 export const productDescription = (p: Product) => p.seoDescription?.trim() || clip(p.description.split("\n\n")[0] || p.description, 155);
+export const articleTitle = (a: Article) => {
+  const custom = a.seoTitle?.trim();
+  if (custom) return custom;
+  const withBrand = `${a.title} — Aur Labs`;
+  return withBrand.length <= 60 ? withBrand : clip(a.title, 60);
+};
+export const articleDescription = (a: Article) =>
+  a.seoDescription?.trim() ? clip(a.seoDescription.trim(), 160) : clip(a.summary, 155);
 
 const latestRelease = (p: Product) => [...p.releases].sort((a, b) => b.date.localeCompare(a.date))[0];
 
@@ -194,14 +202,16 @@ export function generateHowToJsonLd(product: Product) {
   };
 }
 
-export function generateArticleJsonLd(article: Article, section: "journal" | "research") {
+export function generateArticleJsonLd(article: Article, section: EditorialKind) {
   const url = `${SITE}/${section}/${article.slug}`;
-  const sectionName = section === "research" ? "Research" : "Journal";
+  const sectionName =
+    section === "research" ? "Research" : section === "columns" ? "Columns" : "Journal";
   const image = article.cover
     ? article.cover.startsWith("/")
       ? SITE + article.cover
       : article.cover
     : `${SITE}/assets/aur-sculpture.png`;
+  const datePublished = article.publishedAt || article.date;
 
   return {
     "@context": "https://schema.org",
@@ -210,8 +220,12 @@ export function generateArticleJsonLd(article: Article, section: "journal" | "re
         "@type": "Article",
         "@id": `${url}#article`,
         headline: article.title,
-        description: clip(article.summary, 155),
-        datePublished: article.date,
+        description: articleDescription(article),
+        articleSection: section === "columns" ? "Opinion" : sectionName,
+        datePublished,
+        ...(article.publishedAt && article.updatedAt
+          ? { dateModified: new Date(article.updatedAt).toISOString() }
+          : {}),
         author: { "@type": "Person", name: article.author || "Aur Labs" },
         publisher: {
           "@type": "Organization",
