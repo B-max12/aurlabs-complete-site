@@ -47,7 +47,6 @@ import {
   fileNameOf,
 } from "./site";
 import "./public-theme.css";
-import "./pastel-theme.css";
 
 function GithubIcon({ size = 18 }: { size?: number }) {
   return (
