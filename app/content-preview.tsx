@@ -116,18 +116,55 @@ export default function ContentPreview({
         </>
       ) : (
         <>
-          <span className="eyebrow">{a.tag}</span>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            {kind === "columns" && (
+              <span className="opinion-pill" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: 999, border: "1px solid currentColor" }}>
+                Opinion
+              </span>
+            )}
+            <span className="eyebrow">{a.tag}</span>
+          </div>
           <h1 id="preview-title">{a.title || "Your headline"}</h1>
           <p className="article-deck">{a.summary}</p>
           <p className="muted">
             {a.author} · {a.date}
+            {a.publishedAt ? ` · Published ${a.publishedAt}` : ""}
           </p>
-          <ArticleArt research={kind === "research"} />
+          {a.cover ? (
+            <figure style={{ margin: "16px 0" }}>
+              <img
+                src={a.cover}
+                alt={a.coverAlt?.trim() || a.title || "Article cover"}
+                style={{ width: "100%", borderRadius: 12, maxHeight: 340, objectFit: "cover" }}
+              />
+              {(a.coverCredit?.trim() || a.coverAlt?.trim()) && (
+                <figcaption className="tiny muted" style={{ marginTop: 6 }}>
+                  {a.coverCredit?.trim() ? `Credit: ${a.coverCredit.trim()}` : ""}
+                  {a.coverCredit?.trim() && a.coverAlt?.trim() ? " · " : ""}
+                  {a.coverAlt?.trim() ? `Alt text: ${a.coverAlt.trim()}` : ""}
+                </figcaption>
+              )}
+            </figure>
+          ) : (
+            <ArticleArt section={kind === "research" || kind === "columns" ? kind : "journal"} />
+          )}
           <div className="prose">
             {a.body.split("\n\n").map((x, i) =>
               x.startsWith("## ") ? <h2 key={i}>{x.slice(3)}</h2> : <p key={i}>{x}</p>
             )}
           </div>
+          {a.references && a.references.length > 0 && (
+            <section className="article-references" style={{ marginTop: 20 }}>
+              <h3>References ({a.references.length})</h3>
+              <ul>
+                {a.references.map((r, i) => (
+                  <li key={r.url + i}>
+                    {r.label} — {r.url}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
 

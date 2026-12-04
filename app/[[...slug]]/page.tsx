@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { readContent } from "@/lib/server";
-import { defaultContent } from "@/lib/content";
+import { defaultContent, type EditorialKind } from "@/lib/content";
 import {
   SITE,
+  articleDescription,
+  articleTitle,
   clip,
   generateArticleJsonLd,
   generateBreadcrumbJsonLd,
@@ -28,6 +30,7 @@ const sectionTitles: Record<string, string> = {
   about: "Our story",
   journal: "Inside the lab",
   research: "Research & explorations",
+  columns: "Columns & opinion",
   join: "Build with us",
   support: "Support the mission",
   contact: "Start a conversation",
@@ -45,6 +48,8 @@ const sectionDescriptions: Record<string, string> = {
     "Notes from the lab: how Aur Labs designs and builds free software, and what we are learning along the way.",
   research:
     "Questions and explorations behind Aur Labs tools: the research directions that shape what we build next.",
+  columns:
+    "Opinion columns and perspectives from Aur Labs on accessible software, digital tools, and independent technology.",
   join:
     "Join Aur Labs as a volunteer. Bring your craft, curiosity or a problem worth solving to an independent non-profit software lab.",
   support:
@@ -117,21 +122,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     sectionDescriptions[segments[0]] ||
     "An independent, non-profit software lab building useful free tools for people everywhere. Explore our work, join the team, or share a problem worth solving.";
   let image: string | undefined;
+  let imageAlt: string | undefined;
   let type: "website" | "article" = "website";
   let publishedTime: string | undefined;
   let authors: string[] | undefined;
 
-  if (segments[1] && ["journal", "research"].includes(segments[0])) {
-    const article = content[segments[0] as "journal" | "research"].find(
-      (a) => a.slug === segments[1]
+  if (segments[1] && ["journal", "research", "columns"].includes(segments[0])) {
+    const article = content[segments[0] as EditorialKind].find(
+      (a) => a.slug === segments[1] && a.published
     );
     if (article) {
-      const withBrand = `${article.title} — Aur Labs`;
-      title = withBrand.length <= 60 ? withBrand : clip(article.title, 60);
-      description = clip(article.summary, 155);
+      title = articleTitle(article);
+      description = articleDescription(article);
       image = article.cover || undefined;
+      imageAlt = article.coverAlt?.trim() || article.title;
       type = "article";
-      publishedTime = article.date;
+      publishedTime = article.publishedAt || article.date;
       authors = article.author ? [article.author] : undefined;
     }
   } else if (segments[1] === undefined && segments[0] === "products") {
@@ -139,7 +145,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const ogImages = [
-    { url: image ? (image.startsWith("/") ? SITE + image : image) : `${SITE}/assets/aur-sculpture.png` },
+    {
+      url: image ? (image.startsWith("/") ? SITE + image : image) : `${SITE}/assets/aur-sculpture.png`,
+      ...(imageAlt ? { alt: imageAlt } : {}),
+    },
   ];
 
   return {
@@ -228,6 +237,7 @@ export default async function Page({ params }: Props) {
     "about",
     "journal",
     "research",
+    "columns",
     "join",
     "support",
     "contact",
@@ -238,22 +248,22 @@ export default async function Page({ params }: Props) {
   if (
     segments.length > 2 ||
     (segments[0] && !allowed.includes(segments[0])) ||
-    (segments[1] && !["products", "journal", "research"].includes(segments[0]))
+    (segments[1] && !["products", "journal", "research", "columns"].includes(segments[0]))
   ) {
     notFound();
   }
   if (
     segments[1] &&
-    ![...content.products, ...content.journal, ...content.research].some(
-      (p) => p.slug === segments[1]
+    ![...content.products, ...content.journal, ...content.research, ...content.columns].some(
+      (p) => p.slug === segments[1] && p.published
     )
   ) {
     notFound();
   }
   if (
     segments[1] &&
-    !content[segments[0] as "products" | "journal" | "research"].some(
-      (p) => p.slug === segments[1]
+    !content[segments[0] as "products" | EditorialKind].some(
+      (p) => p.slug === segments[1] && p.published
     )
   ) {
     notFound();
@@ -274,10 +284,36 @@ export default async function Page({ params }: Props) {
           description: p.tagline,
         }))
     );
-  } else if (segments[1] && (segments[0] === "journal" || segments[0] === "research")) {
-    const article = content[segments[0]].find((a) => a.slug === segments[1]);
+  } else if (
+    !segments[1] &&
+    (segments[0] === "journal" || segments[0] === "research" || segments[0] === "columns")
+  ) {
+    const kind = segments[0] as EditorialKind;
+    const label =
+      kind === "research"
+        ? "Aur Labs Research"
+        : kind === "columns"
+          ? "Aur Labs Columns (Opinion)"
+          : "Aur Labs Journal";
+    pageLd = generateCollectionJsonLd(
+      label,
+      `/${kind}`,
+      content[kind]
+        .filter((a) => a.published)
+        .map((a) => ({
+          name: a.title,
+          url: `${SITE}/${kind}/${a.slug}`,
+          description: articleDescription(a),
+        }))
+    );
+  } else if (
+    segments[1] &&
+    (segments[0] === "journal" || segments[0] === "research" || segments[0] === "columns")
+  ) {
+    const kind = segments[0] as EditorialKind;
+    const article = content[kind].find((a) => a.slug === segments[1] && a.published);
     if (article) {
-      pageLd = generateArticleJsonLd(article, segments[0]);
+      pageLd = generateArticleJsonLd(article, kind);
     }
   }
 

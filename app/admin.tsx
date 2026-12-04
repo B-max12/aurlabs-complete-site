@@ -117,12 +117,24 @@ type ReleaseHealthRow = {
   status: number;
 };
 
+type DraftServiceRow = {
+  id: string;
+  name: string;
+  source: "db" | "env";
+  status: "active" | "revoked" | "expired";
+  keyPrefix: string;
+  expiresAt: number | null;
+  rotatedAt: number;
+  createdAt: number;
+};
+
 type AdminData = {
   content: SiteContent;
   inbox: any[];
   assets: any[];
   events: any[];
   teamAdmins?: TeamAdminRecord[];
+  draftServices?: DraftServiceRow[];
   username: string;
   role?: "owner" | "team";
 };
@@ -131,6 +143,7 @@ type Section =
   | "products"
   | "journal"
   | "research"
+  | "columns"
   | "team"
   | "access"
   | "auri"
@@ -241,6 +254,13 @@ export default function Admin({ initial }: { initial: SiteContent }) {
     email: string;
     accessToken: string;
     emailed: boolean;
+  } | null>(null);
+  const [serviceForm, setServiceForm] = useState({ name: "", expiresInDays: "90" });
+  const [issuedService, setIssuedService] = useState<{
+    id: string;
+    name: string;
+    accessToken: string;
+    expiresAt: number | null;
   } | null>(null);
   const [releaseHealth, setReleaseHealth] = useState<ReleaseHealthRow[] | null>(null);
   const editKind = section as ContentKind;
@@ -430,10 +450,14 @@ export default function Admin({ initial }: { initial: SiteContent }) {
         title: "",
         summary: "",
         body: "",
-        tag: section === "research" ? "Research direction" : "From the lab",
+        tag: section === "research" ? "Research direction" : section === "columns" ? "Opinion" : "From the lab",
         author: "Aur Labs",
         date,
         cover: "",
+        coverAlt: "",
+        coverCredit: "",
+        seoTitle: "",
+        seoDescription: "",
         video: "",
         references: [],
         published: false,
@@ -613,6 +637,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
     ["products", "Products", Package],
     ["journal", "Journal", FileText],
     ["research", "Research", FlaskConical],
+    ["columns", "Columns", FileText],
     ["team", "Team", Users],
     ...(isOwnerRole ? ([["access", "Team access", UserPlus]] as [Section, string, any][]) : []),
     ["auri", "Auri knowledge", Sparkles],
@@ -891,7 +916,12 @@ export default function Admin({ initial }: { initial: SiteContent }) {
               <div className="admin-stats">
                 {[
                   ["Products", data.content.products.length, Package, "products"],
-                  ["Stories & research", data.content.journal.length + data.content.research.length, FileText, "journal"],
+                  [
+                    "Editorial (Journal, Research, Columns)",
+                    data.content.journal.length + data.content.research.length + (data.content.columns || []).length,
+                    FileText,
+                    "journal",
+                  ],
                   ["Team members", data.content.team.length, Users, "team"],
                   ["New messages", data.inbox.filter((x) => x.status === "new").length, Inbox, "inbox"],
                 ].map(([label, count, I, target]: any) => (
@@ -1133,8 +1163,159 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                   ))
                 )}
               </section>
+
+              <section className="admin-panel" style={{ marginTop: 24, marginBottom: 24 }}>
+                <h2>Editorial draft automation (Draft-only service keys)</h2>
+                <p className="muted">
+                  Issue a dedicated service identity for automated draft creation (<code>/api/editorial/drafts</code>).
+                  Service keys can create and update only their own unpublished Journal, Research, and Column drafts.
+                  They cannot publish, delete, manage team access, or call admin endpoints.
+                </p>
+                <form
+                  style={{ marginTop: 14 }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    run(async () => {
+                      const r = await action({
+                        action: "service_create",
+                        name: serviceForm.name,
+                        expiresInDays: serviceForm.expiresInDays ? Number(serviceForm.expiresInDays) : null,
+                      });
+                      setIssuedService({
+                        id: r.service.id,
+                        name: r.service.name,
+                        accessToken: r.accessToken,
+                        expiresAt: r.service.expiresAt,
+                      });
+                      setServiceForm({ name: "", expiresInDays: "90" });
+                      await getData();
+                      setNotice(`Draft-only service key created for ${r.service.name}. Copy it to your secret store now.`);
+                    });
+                  }}
+                >
+                  <div className="fields-grid">
+                    <Input
+                      label="Service identity name"
+                      placeholder="Daily Editorial Scheduler"
+                      value={serviceForm.name}
+                      onChange={(v) => setServiceForm((s) => ({ ...s, name: v }))}
+                      required
+                    />
+                    <Input
+                      label="Expires in days (optional, 1–365)"
+                      type="number"
+                      placeholder="90"
+                      value={serviceForm.expiresInDays}
+                      onChange={(v) => setServiceForm((s) => ({ ...s, expiresInDays: v }))}
+                      hint="Leave empty for no expiry, or rotate on a schedule."
+                    />
+                  </div>
+                  <button className="button orange" disabled={busy}>
+                    <KeyRound size={16} /> Create draft-only service key
+                  </button>
+                </form>
+                {issuedService && (
+                  <div className="admin-notice" style={{ marginTop: 18, flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+                    <b>
+                      One-time bearer token for {issuedService.name} ({issuedService.id})
+                    </b>
+                    <span className="tiny muted">
+                      Store this in your trusted secret store now. It will not be shown again.
+                    </span>
+                    <code style={{ wordBreak: "break-all", fontSize: 13 }}>{issuedService.accessToken}</code>
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="button light small-button"
+                        onClick={() =>
+                          run(async () => {
+                            await navigator.clipboard.writeText(issuedService.accessToken);
+                            setNotice("Draft service token copied.");
+                          })
+                        }
+                      >
+                        <Copy size={13} /> Copy token
+                      </button>
+                      <button
+                        type="button"
+                        className="button light small-button"
+                        onClick={() => setIssuedService(null)}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section className="admin-panel content-list">
+                <h2>Draft service identities ({(data.draftServices || []).length})</h2>
+                {(data.draftServices || []).length === 0 ? (
+                  <p className="muted" style={{ padding: "12px 0" }}>
+                    No draft-only service identities configured yet.
+                  </p>
+                ) : (
+                  (data.draftServices || []).map((svc) => (
+                    <div className="content-row" key={svc.id}>
+                      <span className="content-row-icon">
+                        <KeyRound size={20} />
+                      </span>
+                      <div>
+                        <b>{svc.name}</b>
+                        <p>
+                          {svc.keyPrefix} · {svc.source === "env" ? "Env secret store" : "Studio managed"}
+                          {svc.expiresAt ? ` · Expires ${new Date(svc.expiresAt).toISOString().slice(0, 10)}` : ""}
+                        </p>
+                      </div>
+                      <span className={"admin-badge " + (svc.status === "active" ? "published" : "")}>
+                        {svc.status === "active" ? "Active" : svc.status === "expired" ? "Expired" : "Revoked"}
+                      </span>
+                      {svc.source === "db" && (
+                        <button
+                          type="button"
+                          className="button light small-button"
+                          disabled={busy}
+                          onClick={() => {
+                            if (!window.confirm(`Rotate key for ${svc.name}? The current token will stop working immediately.`)) return;
+                            run(async () => {
+                              const r = await action({ action: "service_rotate", id: svc.id });
+                              setIssuedService({
+                                id: r.service.id,
+                                name: r.service.name,
+                                accessToken: r.accessToken,
+                                expiresAt: r.service.expiresAt,
+                              });
+                              await getData();
+                              setNotice(`Rotated key for ${svc.name}. Update your secret store with the new token.`);
+                            });
+                          }}
+                        >
+                          <KeyRound size={14} /> Rotate
+                        </button>
+                      )}
+                      {svc.status !== "revoked" && (
+                        <button
+                          type="button"
+                          className="button light small-button"
+                          disabled={busy}
+                          onClick={() => {
+                            if (!window.confirm(`Revoke draft service access for ${svc.name}?`)) return;
+                            run(async () => {
+                              await action({ action: "service_revoke", id: svc.id });
+                              await getData();
+                              setNotice(`Revoked draft service access for ${svc.name}.`);
+                            });
+                          }}
+                        >
+                          <Trash2 size={14} /> Revoke
+                        </button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </section>
             </>
-          ) : ["products", "journal", "research", "team"].includes(section) ? (
+          ) : ["products", "journal", "research", "columns", "team"].includes(section) ? (
             <>
               <div className="admin-page-title">
                 <div>
@@ -1147,7 +1328,9 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                           ? "Products"
                           : section === "research"
                             ? "Research"
-                            : "Journal"}
+                            : section === "columns"
+                              ? "Columns (Opinion)"
+                              : "Journal"}
                   </h1>
                   <p>
                     {editor
@@ -1157,7 +1340,14 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                 </div>
                 {!editor && (
                   <button className="button orange" onClick={newItem}>
-                    <Plus size={16} /> Add {section === "team" ? "member" : section === "products" ? "product" : "article"}
+                    <Plus size={16} /> Add{" "}
+                    {section === "team"
+                      ? "member"
+                      : section === "products"
+                        ? "product"
+                        : section === "columns"
+                          ? "column"
+                          : "article"}
                   </button>
                 )}
               </div>
@@ -1540,9 +1730,36 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                       <>
                         <Input label="Title" value={editor.title} onChange={(v) => edit("title", v)} required />
                         <Input label="URL slug" value={editor.slug} onChange={(v) => edit("slug", v)} required />
-                        <Input label="Category / tag" value={editor.tag} onChange={(v) => edit("tag", v)} required />
+                        <Input
+                          label="Category / tag"
+                          value={editor.tag}
+                          onChange={(v) => edit("tag", v)}
+                          required
+                          hint={section === "columns" ? "Columns always display an Opinion badge on the site." : ""}
+                        />
                         <Input label="Author" value={editor.author} onChange={(v) => edit("author", v)} required />
-                        <Input label="Date" type="date" value={editor.date} onChange={(v) => edit("date", v)} required />
+                        <Input
+                          label="Event / reporting date"
+                          type="date"
+                          value={editor.date}
+                          onChange={(v) => edit("date", v)}
+                          required
+                          hint={
+                            editor.publishedAt
+                              ? `First published (UTC): ${editor.publishedAt} — preserved automatically on edit.`
+                              : "Separate from publication time. Published (UTC) is recorded by the server when first published."
+                          }
+                        />
+                        {editor.draftOwner && (
+                          <div className="info-banner span-two">
+                            <Sparkles size={16} />
+                            <span>
+                              <b>Automation draft</b> ({editor.draftOwner})
+                              {editor.idempotencyKey ? ` · Key: ${editor.idempotencyKey}` : ""} · Review and toggle{" "}
+                              <b>Published on the website</b> when ready.
+                            </span>
+                          </div>
+                        )}
                         <Input label="Summary" value={editor.summary} onChange={(v) => edit("summary", v)} area required />
                         <Input
                           label="Article body"
@@ -1553,6 +1770,40 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                           hint="Separate paragraphs with a blank line. Start a paragraph with ## for a section heading."
                         />
                         {fileField("cover", "Cover image")}
+                        <Input
+                          label="Cover image alt text"
+                          value={editor.coverAlt || ""}
+                          onChange={(v) => edit("coverAlt", v)}
+                          placeholder="Describe the cover image for accessibility"
+                          hint="Used as the image alt attribute on cards, article pages, OpenGraph, and Preview."
+                        />
+                        <Input
+                          label="Cover image credit (optional)"
+                          value={editor.coverCredit || ""}
+                          onChange={(v) => edit("coverCredit", v)}
+                          placeholder="Photo / illustration credit"
+                        />
+                        <div className="span-two" style={{ borderTop: "1px solid var(--line)", paddingTop: 16, marginTop: 6 }}>
+                          <h3 style={{ marginBottom: 4 }}>Search &amp; SEO metadata</h3>
+                          <p className="muted" style={{ marginBottom: 12 }}>
+                            Leave empty to fall back to the article title and summary.
+                          </p>
+                          <div className="fields-grid">
+                            <Input
+                              label="SEO title (optional, max 70 chars)"
+                              value={editor.seoTitle || ""}
+                              onChange={(v) => edit("seoTitle", v)}
+                              placeholder={editor.title || "Falls back to article title"}
+                            />
+                            <Input
+                              label="SEO description (optional, max 170 chars)"
+                              value={editor.seoDescription || ""}
+                              onChange={(v) => edit("seoDescription", v)}
+                              placeholder={editor.summary || "Falls back to article summary"}
+                              area
+                            />
+                          </div>
+                        </div>
                         {videoField("video", "Article / walkthrough video (optional)", editor.video || "", (v) =>
                           edit("video", v)
                         )}
@@ -1630,7 +1881,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                 </form>
               ) : (
                 (() => {
-                  const items = data.content[section as "products" | "journal" | "research" | "team"] as any[];
+                  const items = (data.content[section as "products" | "journal" | "research" | "columns" | "team"] || []) as any[];
                   const filtered = items.filter((item) =>
                     [item.name, item.title, item.tagline, item.role, item.summary, item.slug]
                       .filter(Boolean)

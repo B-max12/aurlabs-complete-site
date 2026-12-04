@@ -17,12 +17,31 @@ import {
 import { sendTeamAdminInvite } from "@/lib/mail";
 import { revalidatePath } from "next/cache";
 import { productSchema, articleSchema, teamSchema, settingsSchema } from "@/lib/validation";
+import {
+  createDraftService,
+  isEditorialKind,
+  listDraftServices,
+  resolveArticlePublishedAt,
+  revokeDraftService,
+  rotateDraftService,
+} from "@/lib/draft-service";
+import type { Article } from "@/lib/content";
 
-const refreshSite = () => {
+export const runtime = "nodejs";
+
+const refreshSite = (extraPaths: string[] = []) => {
   try {
     revalidatePath("/", "layout");
     revalidatePath("/sitemap.xml");
     revalidatePath("/feed.xml");
+    revalidatePath("/feed.json");
+    revalidatePath("/journal");
+    revalidatePath("/research");
+    revalidatePath("/columns");
+    revalidatePath("/products");
+    for (const p of extraPaths) {
+      if (p) revalidatePath(p);
+    }
   } catch {
     /* the cached copy refreshes itself within a minute anyway */
   }
@@ -63,6 +82,7 @@ export async function GET(req: Request) {
               .all()
           ).results
         : [];
+    const draftServices = session.role === "owner" ? await listDraftServices() : [];
 
     return json({
       content,
@@ -70,6 +90,7 @@ export async function GET(req: Request) {
       assets: assets.results,
       events: events.results,
       teamAdmins,
+      draftServices,
       username: session.username,
       role: session.role,
     });
@@ -289,11 +310,97 @@ export async function POST(req: Request) {
       return json({ ok: true });
     }
 
+    if (b.action === "service_create") {
+      if (session.role !== "owner") {
+        return json({ error: "Only the main owner can create draft service identities." }, 403);
+      }
+      const name = typeof b.name === "string" ? b.name.trim() : "";
+      if (name.length < 2 || name.length > 80) {
+        return json({ error: "Enter a service name (2–80 characters)." }, 400);
+      }
+      let expiresInDays: number | null = null;
+      if (b.expiresInDays !== undefined && b.expiresInDays !== null && b.expiresInDays !== "") {
+        const n = Number(b.expiresInDays);
+        if (!Number.isFinite(n) || n < 1 || n > 365) {
+          return json({ error: "Expiration must be between 1 and 365 days." }, 400);
+        }
+        expiresInDays = n;
+      }
+      const created = await createDraftService({ name, expiresInDays });
+      await audit(user, "service.create", created.id);
+      return json({
+        ok: true,
+        service: {
+          id: created.id,
+          name: created.name,
+          keyPrefix: created.keyPrefix,
+          expiresAt: created.expiresAt,
+          rotatedAt: created.rotatedAt,
+          status: "active",
+          source: "db",
+        },
+        accessToken: created.token,
+      });
+    }
+
+    if (b.action === "service_rotate") {
+      if (session.role !== "owner") {
+        return json({ error: "Only the main owner can rotate draft service keys." }, 403);
+      }
+      const id = typeof b.id === "string" ? b.id.trim() : "";
+      if (!id.startsWith("service:") || id === "service:env" || id.length > 100) {
+        return json({ error: "Select a studio-managed draft service key to rotate." }, 400);
+      }
+      let expiresInDays: number | null | undefined = undefined;
+      if (b.expiresInDays !== undefined) {
+        if (b.expiresInDays === null || b.expiresInDays === "") {
+          expiresInDays = null;
+        } else {
+          const n = Number(b.expiresInDays);
+          if (!Number.isFinite(n) || n < 1 || n > 365) {
+            return json({ error: "Expiration must be between 1 and 365 days." }, 400);
+          }
+          expiresInDays = n;
+        }
+      }
+      const rotated = await rotateDraftService({ id, expiresInDays });
+      if (!rotated) return json({ error: "Draft service identity not found." }, 404);
+      await audit(user, "service.rotate", rotated.id);
+      return json({
+        ok: true,
+        service: {
+          id: rotated.id,
+          name: rotated.name,
+          keyPrefix: rotated.keyPrefix,
+          expiresAt: rotated.expiresAt,
+          rotatedAt: rotated.rotatedAt,
+          status: "active",
+          source: "db",
+        },
+        accessToken: rotated.token,
+      });
+    }
+
+    if (b.action === "service_revoke") {
+      if (session.role !== "owner") {
+        return json({ error: "Only the main owner can revoke draft service keys." }, 403);
+      }
+      const id = typeof b.id === "string" ? b.id.trim() : "";
+      if (!id.startsWith("service:") || id.length > 100) {
+        return json({ error: "Invalid draft service selection." }, 400);
+      }
+      const revoked = await revokeDraftService(id);
+      if (!revoked.ok) return json({ error: "Draft service identity not found." }, 404);
+      await audit(user, "service.revoke", id);
+      return json({ ok: true });
+    }
+
     if (b.action === "save") {
       const schemas = {
         products: productSchema,
         journal: articleSchema,
         research: articleSchema,
+        columns: articleSchema,
         team: teamSchema,
         settings: settingsSchema,
       };
@@ -306,18 +413,40 @@ export async function POST(req: Request) {
           400
         );
       }
-      const d = r.data as { id?: string; slug?: string; published?: boolean };
+      const d = r.data as Record<string, unknown> & { id?: string; slug?: string; published?: boolean };
       const id = b.kind === "settings" ? "site-settings" : d.id;
       const current = await database()
-        .prepare("SELECT kind FROM content WHERE id=?")
+        .prepare("SELECT kind, data, published FROM content WHERE id=?")
         .bind(id)
-        .first<{ kind: string }>();
+        .first<{ kind: string; data: string; published: number }>();
       if (current && current.kind !== b.kind) {
         return json({ error: "This ID belongs to another content type." }, 409);
       }
+      let prevData: Partial<Article> | null = null;
+      if (current?.data) {
+        try {
+          prevData = JSON.parse(current.data) as Partial<Article>;
+        } catch {
+          prevData = null;
+        }
+      }
+      if (isEditorialKind(b.kind)) {
+        const publishedAt = resolveArticlePublishedAt({
+          existingRow: current ? { published: Number(current.published) } : null,
+          prevData,
+          nextPublished: !!d.published,
+        });
+        if (publishedAt) {
+          d.publishedAt = publishedAt;
+        } else {
+          delete d.publishedAt;
+        }
+        if (prevData?.draftOwner) d.draftOwner = prevData.draftOwner;
+        if (prevData?.idempotencyKey) d.idempotencyKey = prevData.idempotencyKey;
+      }
       if (d.slug) {
         const all = await readContent(true);
-        const duplicate = (all[b.kind as "products" | "journal" | "research"] as { slug: string; id: string }[]).some(
+        const duplicate = (all[b.kind as "products" | "journal" | "research" | "columns"] as { slug: string; id: string }[]).some(
           (x) => x.slug === d.slug && x.id !== id
         );
         if (duplicate) return json({ error: "That URL slug is already in use." }, 409);
@@ -329,13 +458,27 @@ export async function POST(req: Request) {
         .bind(id, b.kind, JSON.stringify(d), b.kind === "settings" ? 1 : Number(d.published), Date.now())
         .run();
       await audit(user, "content.save", b.kind + ":" + id);
-      refreshSite();
-      return json({ ok: true });
+      const extraPaths: string[] = [];
+      if (d.slug) {
+        if (b.kind === "products") {
+          extraPaths.push("/" + d.slug, "/products/" + d.slug);
+        } else if (isEditorialKind(b.kind)) {
+          extraPaths.push(`/${b.kind}/${d.slug}`);
+          if (prevData?.slug && prevData.slug !== d.slug) {
+            extraPaths.push(`/${b.kind}/${prevData.slug}`);
+          }
+        }
+      }
+      refreshSite(extraPaths);
+      return json({
+        ok: true,
+        ...(isEditorialKind(b.kind) && typeof d.publishedAt === "string" ? { publishedAt: d.publishedAt } : {}),
+      });
     }
 
     if (b.action === "delete") {
       if (
-        !["products", "journal", "research", "team"].includes(b.kind) ||
+        !["products", "journal", "research", "columns", "team"].includes(b.kind) ||
         typeof b.id !== "string" ||
         !/^[a-z0-9-]{1,100}$/.test(b.id)
       ) {
@@ -371,6 +514,7 @@ export async function POST(req: Request) {
         ["products", productSchema],
         ["journal", articleSchema],
         ["research", articleSchema],
+        ["columns", articleSchema],
         ["team", teamSchema],
       ] as const;
       for (const [kind, schema] of listDefs) {

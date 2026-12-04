@@ -9,12 +9,17 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
     if(row.kind==="settings"){if(!row.deleted)data.settings={...data.settings,...JSON.parse(row.data)};continue;}
     const list=data[row.kind];if(!Array.isArray(list))continue;
     const i=list.findIndex(x=>x.id===row.id);if(i>=0)list.splice(i,1);
-    if(!row.deleted&&(includeDrafts||row.published))list.push({...JSON.parse(row.data),published:!!row.published,...(row.updated_at?{updatedAt:Number(row.updated_at)}:{})});
+    if(!row.deleted&&(includeDrafts||row.published)){
+      const parsed={...JSON.parse(row.data),published:!!row.published,...(row.updated_at?{updatedAt:Number(row.updated_at)}:{})};
+      if(!includeDrafts){delete parsed.draftOwner;delete parsed.idempotencyKey;}
+      list.push(parsed);
+    }
   }
-  for(const k of ["products","journal","research","team"] as const){
+  for(const k of ["products","journal","research","columns","team"] as const){
     if(!includeDrafts)(data[k] as unknown[])=data[k].filter(x=>x.published);
   }
-  data.journal.sort((a,b)=>b.date.localeCompare(a.date));data.research.sort((a,b)=>b.date.localeCompare(a.date));
+  const sortEditorial=(a:{publishedAt?:string;date:string},b:{publishedAt?:string;date:string})=>(b.publishedAt||b.date).localeCompare(a.publishedAt||a.date);
+  data.journal.sort(sortEditorial);data.research.sort(sortEditorial);data.columns.sort(sortEditorial);
   return data;
 }
 export function json(data:unknown,status=200,headers:Record<string,string>={}){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers}});}

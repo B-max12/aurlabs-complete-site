@@ -232,6 +232,35 @@ html[data-theme="dark"] .public-site .button.dark:hover { background: var(--acce
 .public-site .pl-feature-card:nth-child(4n + 4) { background: var(--tile-mint); }
 .public-site .pl-feature-card p { color: var(--ink); }
 
+/* ---------- Opinion badge & editorial credits ---------- */
+.public-site .article-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.public-site .opinion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--tile-lavender);
+  color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+.public-site .reading-cover { margin: 0; }
+.public-site .cover-credit {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
 /* ---------- Scroll reveal (only when JS opts in) ---------- */
 html.reveal-on .public-site [data-reveal]:not(.is-revealed) { opacity: 0; transform: translateY(18px); }
 html.reveal-on .public-site [data-reveal] {
