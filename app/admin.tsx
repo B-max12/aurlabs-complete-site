@@ -136,7 +136,7 @@ type AdminData = {
   teamAdmins?: TeamAdminRecord[];
   draftServices?: DraftServiceRow[];
   username: string;
-  role?: "owner" | "team";
+  role?: "owner" | "team" | "draft_editor";
 };
 type Section =
   | "overview"
@@ -243,8 +243,22 @@ export default function Admin({ initial }: { initial: SiteContent }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<any>(null);
   const [inboxKind, setInboxKind] = useState("all");
-  const [loginMode, setLoginMode] = useState<"owner" | "team">("owner");
-  const [auth, setAuth] = useState({ username: "", password: "", setupToken: "", teamEmail: "", teamToken: "" });
+  const [loginMode, setLoginMode] = useState<"owner" | "team" | "editor">("owner");
+  const [auth, setAuth] = useState({
+    username: "",
+    password: "",
+    setupToken: "",
+    teamEmail: "",
+    teamToken: "",
+    editorName: "",
+    editorToken: "",
+  });
+  const [draftSession, setDraftSession] = useState<{
+    token: string;
+    serviceId: string;
+    name: string;
+    expiresAt: number | null;
+  } | null>(null);
   const [menu, setMenu] = useState(false);
   const [preview, setPreview] = useState(false);
   const [password, setPassword] = useState({ currentPassword: "", password: "" });
@@ -318,6 +332,39 @@ export default function Admin({ initial }: { initial: SiteContent }) {
     return d;
   };
 
+  const loadDraftData = async (serviceToken: string, serviceName: string) => {
+    const r = await fetch("/api/editorial/drafts", {
+      headers: { Authorization: `Bearer ${serviceToken}` },
+    });
+    const d: any = await r.json();
+    if (!r.ok) {
+      if (r.status === 401) {
+        setDraftSession(null);
+        setData(null);
+        statusLoad();
+      }
+      throw new Error(d.error || "Could not load drafts.");
+    }
+    const list: any[] = Array.isArray(d.drafts) ? d.drafts : [];
+    const nextData: AdminData = {
+      content: {
+        ...initial,
+        products: [],
+        team: [],
+        journal: list.filter((x) => x.kind === "journal"),
+        research: list.filter((x) => x.kind === "research"),
+        columns: list.filter((x) => x.kind === "columns"),
+      },
+      inbox: [],
+      assets: [],
+      events: [],
+      username: serviceName,
+      role: "draft_editor",
+    };
+    setData(nextData);
+    return nextData;
+  };
+
   const action = async (body: any, t = token) => {
     const r = await fetch("/api/admin", {
       method: "POST",
@@ -352,6 +399,34 @@ export default function Admin({ initial }: { initial: SiteContent }) {
   const signIn = (e: React.FormEvent) => {
     e.preventDefault();
     run(async () => {
+      if (status?.configured && loginMode === "editor") {
+        const res = await fetch("/api/editorial/drafts/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: auth.editorName, token: auth.editorToken }),
+        });
+        const r: any = await res.json();
+        if (!res.ok) throw new Error(r.error || "Draft editor sign-in failed.");
+        const sessionInfo = {
+          token: auth.editorToken.trim(),
+          serviceId: r.serviceId as string,
+          name: r.name as string,
+          expiresAt: (r.expiresAt as number | null) ?? null,
+        };
+        setDraftSession(sessionInfo);
+        setSection("journal");
+        setAuth({
+          username: "",
+          password: "",
+          setupToken: "",
+          teamEmail: "",
+          teamToken: "",
+          editorName: "",
+          editorToken: "",
+        });
+        await loadDraftData(sessionInfo.token, sessionInfo.name);
+        return;
+      }
       if (status?.configured && loginMode === "team") {
         const r = await action({
           action: "team_unlock",
@@ -359,7 +434,15 @@ export default function Admin({ initial }: { initial: SiteContent }) {
           accessToken: auth.teamToken,
         });
         setToken(r.unlockToken);
-        setAuth({ username: "", password: "", setupToken: "", teamEmail: "", teamToken: "" });
+        setAuth({
+          username: "",
+          password: "",
+          setupToken: "",
+          teamEmail: "",
+          teamToken: "",
+          editorName: "",
+          editorToken: "",
+        });
         await getData(r.unlockToken);
         return;
       }
@@ -370,7 +453,15 @@ export default function Admin({ initial }: { initial: SiteContent }) {
         setupToken: auth.setupToken,
       });
       setToken(r.unlockToken);
-      setAuth({ username: "", password: "", setupToken: "", teamEmail: "", teamToken: "" });
+      setAuth({
+        username: "",
+        password: "",
+        setupToken: "",
+        teamEmail: "",
+        teamToken: "",
+        editorName: "",
+        editorToken: "",
+      });
       await getData(r.unlockToken);
       setStatus((s) => (s ? { ...s, configured: true, isOwner: true } : s));
     });
@@ -447,11 +538,12 @@ export default function Admin({ initial }: { initial: SiteContent }) {
         id,
         slug: "",
         _autoSlug: true,
+        _isNewDraft: !!draftSession,
         title: "",
         summary: "",
         body: "",
         tag: section === "research" ? "Research direction" : section === "columns" ? "Opinion" : "From the lab",
-        author: "Aur Labs",
+        author: draftSession ? draftSession.name : "Aur Labs",
         date,
         cover: "",
         coverAlt: "",
@@ -468,8 +560,46 @@ export default function Admin({ initial }: { initial: SiteContent }) {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     run(async () => {
-      const { _autoSlug, ...clean } = editor;
+      const { _autoSlug, _isNewDraft, ...clean } = editor;
       void _autoSlug;
+      if (draftSession) {
+        const { published: _pub, publishedAt: _pubAt, status: _st, updatedAt: _u, draftOwner: _o, kind: _k, ...fields } = clean;
+        void _pub;
+        void _pubAt;
+        void _st;
+        void _u;
+        void _o;
+        void _k;
+        const url = _isNewDraft
+          ? "/api/editorial/drafts"
+          : `/api/editorial/drafts/${encodeURIComponent(clean.id)}`;
+        const method = _isNewDraft ? "POST" : "PATCH";
+        const body = _isNewDraft ? { ...fields, kind: editKind } : fields;
+        const res = await fetch(url, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${draftSession.token}`,
+          },
+          body: JSON.stringify(body),
+        });
+        const d: any = await res.json();
+        if (!res.ok) {
+          if (res.status === 401) {
+            setDraftSession(null);
+            setData(null);
+          }
+          throw new Error(d.error || "Draft could not be saved.");
+        }
+        await loadDraftData(draftSession.token, draftSession.name);
+        setEditor(null);
+        setNotice(
+          d.deduplicated
+            ? "A draft for today’s date and section already existed (deduplicated). Edit it from the list."
+            : "Draft saved. A human admin can now review and publish it."
+        );
+        return;
+      }
       const payload =
         editKind === "products"
           ? { ...clean, features: (clean.features || []).map((f: string) => f.trim()).filter(Boolean) }
@@ -562,20 +692,22 @@ export default function Admin({ initial }: { initial: SiteContent }) {
           </div>
         ))}
       </div>
-      <label className="button light small-button">
-        <Upload size={14} /> Upload image
-        <input
-          hidden
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          disabled={busy}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) editorUpload(f, key);
-            e.target.value = "";
-          }}
-        />
-      </label>
+      {!draftSession && (
+        <label className="button light small-button">
+          <Upload size={14} /> Upload image
+          <input
+            hidden
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            disabled={busy}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) editorUpload(f, key);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
       <Input
         label={multiple ? "Image URLs (one per line)" : "Or paste an HTTPS image URL"}
         value={multiple ? editor[key].join("\n") : editor[key] || ""}
@@ -631,23 +763,30 @@ export default function Admin({ initial }: { initial: SiteContent }) {
     </div>
   );
 
-  const isOwnerRole = (data?.role || "owner") === "owner";
-  const sidebar: [Section, string, any][] = [
-    ["overview", "Overview", LayoutDashboard],
-    ["products", "Products", Package],
-    ["journal", "Journal", FileText],
-    ["research", "Research", FlaskConical],
-    ["columns", "Columns", FileText],
-    ["team", "Team", Users],
-    ...(isOwnerRole ? ([["access", "Team access", UserPlus]] as [Section, string, any][]) : []),
-    ["auri", "Auri knowledge", Sparkles],
-    ["inbox", "Inbox", Inbox],
-    ["media", "Media library", ImageIcon],
-    ["seo", "SEO Analytics", TrendingUp],
-    ["settings", "Site settings", SettingsIcon],
-  ];
+  const isDraftEditor = !!draftSession || data?.role === "draft_editor";
+  const isOwnerRole = !isDraftEditor && (data?.role || "owner") === "owner";
+  const sidebar: [Section, string, any][] = isDraftEditor
+    ? [
+        ["journal", "Journal", FileText],
+        ["research", "Research", FlaskConical],
+        ["columns", "Columns", FileText],
+      ]
+    : [
+        ["overview", "Overview", LayoutDashboard],
+        ["products", "Products", Package],
+        ["journal", "Journal", FileText],
+        ["research", "Research", FlaskConical],
+        ["columns", "Columns", FileText],
+        ["team", "Team", Users],
+        ...(isOwnerRole ? ([["access", "Team access", UserPlus]] as [Section, string, any][]) : []),
+        ["auri", "Auri knowledge", Sparkles],
+        ["inbox", "Inbox", Inbox],
+        ["media", "Media library", ImageIcon],
+        ["seo", "SEO Analytics", TrendingUp],
+        ["settings", "Site settings", SettingsIcon],
+      ];
 
-  if (!data || !token) {
+  if (!data || (!token && !draftSession)) {
     return (
       <div className="admin-gate">
         <div className="admin-gate-theme">
@@ -665,14 +804,18 @@ export default function Admin({ initial }: { initial: SiteContent }) {
             {status?.configured
               ? loginMode === "team"
                 ? "Team member access"
-                : "Admin sign in"
+                : loginMode === "editor"
+                  ? "Draft editor sign in"
+                  : "Admin sign in"
               : "Set up your studio"}
           </h1>
           <p>
             {status?.configured
               ? loginMode === "team"
                 ? "Enter your invited email address and personal access token from the main owner."
-                : "Enter your admin username and password."
+                : loginMode === "editor"
+                  ? "Enter your editor/service name and draft-only token to create or edit your unpublished editorial drafts."
+                  : "Enter your admin username and password."
               : "Create your administrator account. You’ll need the private setup token."}
           </p>
           {status?.configured && !loading && (
@@ -700,6 +843,18 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                 }}
               >
                 Team Member Token
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={loginMode === "editor"}
+                className={loginMode === "editor" ? "active" : ""}
+                onClick={() => {
+                  setLoginMode("editor");
+                  setError("");
+                }}
+              >
+                Editor Token
               </button>
             </div>
           )}
@@ -734,7 +889,25 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                   required
                 />
               )}
-              {status.configured && loginMode === "team" ? (
+              {status.configured && loginMode === "editor" ? (
+                <>
+                  <Input
+                    label="Editor / service name"
+                    value={auth.editorName}
+                    onChange={(v) => setAuth((s) => ({ ...s, editorName: v }))}
+                    placeholder="e.g. Editorial Draft Bot"
+                    required
+                  />
+                  <Input
+                    label="Draft editor token"
+                    type="password"
+                    value={auth.editorToken}
+                    onChange={(v) => setAuth((s) => ({ ...s, editorToken: v }))}
+                    required
+                    hint="Paste the aur_draft_... token created by the main owner. Draft-only access; cannot publish or delete."
+                  />
+                </>
+              ) : status.configured && loginMode === "team" ? (
                 <>
                   <Input
                     label="Invited email address"
@@ -777,7 +950,9 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                     ? "Create my admin account"
                     : loginMode === "team"
                       ? "Connect with team token"
-                      : "Sign in"}
+                      : loginMode === "editor"
+                        ? "Sign in as draft editor"
+                        : "Sign in"}
                 <ArrowRight size={16} />
               </button>
             </form>
@@ -831,6 +1006,13 @@ export default function Admin({ initial }: { initial: SiteContent }) {
           <button
             onClick={() =>
               run(async () => {
+                if (draftSession) {
+                  setDraftSession(null);
+                  setData(null);
+                  setEditor(null);
+                  await statusLoad();
+                  return;
+                }
                 await action({ action: "lock" });
                 setToken("");
                 setData(null);
@@ -841,7 +1023,8 @@ export default function Admin({ initial }: { initial: SiteContent }) {
             <LogOut size={16} /> Lock studio
           </button>
           <span>
-            <ShieldCheck size={13} /> {data.username} ({isOwnerRole ? "Main owner" : "Team admin"})
+            <ShieldCheck size={13} /> {data.username} (
+            {isDraftEditor ? "Draft editor" : isOwnerRole ? "Main owner" : "Team admin"})
           </span>
         </div>
       </aside>
@@ -855,14 +1038,19 @@ export default function Admin({ initial }: { initial: SiteContent }) {
           </span>
           <div>
             <ThemeToggle />
-            <span className="green-dot" /> Connected to live content
+            <span className="green-dot" />{" "}
+            {isDraftEditor ? "Draft-only editor session" : "Connected to live content"}
             <button
               className="icon-button"
               aria-label="Refresh admin data"
               disabled={busy}
               onClick={() =>
                 run(async () => {
-                  await getData();
+                  if (draftSession) {
+                    await loadDraftData(draftSession.token, draftSession.name);
+                  } else {
+                    await getData();
+                  }
                   setNotice("Refreshed.");
                 })
               }
@@ -1364,11 +1552,15 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                       <ArrowLeft size={15} /> All {section}
                     </button>
                     <div data-auri="admin-publish">
-                      <Toggle
-                        label="Published on the website"
-                        checked={editor.published}
-                        onChange={(v) => edit("published", v)}
-                      />
+                      {isDraftEditor ? (
+                        <span className="admin-badge">Draft-only · Human review required to publish</span>
+                      ) : (
+                        <Toggle
+                          label="Published on the website"
+                          checked={editor.published}
+                          onChange={(v) => edit("published", v)}
+                        />
+                      )}
                     </div>
                   </div>
                   <div className="fields-grid">
@@ -1944,13 +2136,15 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                             >
                               Edit <ArrowUpRight size={14} />
                             </button>
-                            <button
-                              className="icon-button danger"
-                              aria-label={"Delete " + (item.name || item.title)}
-                              onClick={() => remove(item)}
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                            {!isDraftEditor && (
+                              <button
+                                className="icon-button danger"
+                                aria-label={"Delete " + (item.name || item.title)}
+                                onClick={() => remove(item)}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            )}
                           </div>
                         ))}
                         {!items.length && (

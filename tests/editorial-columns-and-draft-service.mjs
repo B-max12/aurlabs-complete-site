@@ -514,5 +514,53 @@ eq(
   "Asia/Karachi (+05:00) rolls date over at 19:00 UTC"
 );
 
+const draftLogin = await import("../app/api/editorial/drafts/login/route.ts");
+
+// 11. Draft Editor login (name + token)
+const svc3 = await callAdmin(
+  { action: "service_create", name: "Editor UI Tester", expiresInDays: 30 },
+  { token: ownerToken }
+);
+eq(svc3.status, 200, "Owner creates draft editor identity for login test");
+
+const goodEditorLogin = await draftLogin.POST(
+  new Request("https://aur.test/api/editorial/drafts/login", {
+    method: "POST",
+    headers: { origin: "https://aur.test", "content-type": "application/json" },
+    body: JSON.stringify({ name: "editor ui tester", token: svc3.data.accessToken }),
+  })
+);
+eq(goodEditorLogin.status, 200, "Draft editor login succeeds with matching name + token");
+const goodEditorJson = await goodEditorLogin.json();
+eq(goodEditorJson.role, "draft_editor", "Draft editor login returns draft_editor role");
+
+const wrongNameLogin = await draftLogin.POST(
+  new Request("https://aur.test/api/editorial/drafts/login", {
+    method: "POST",
+    headers: { origin: "https://aur.test", "content-type": "application/json" },
+    body: JSON.stringify({ name: "Wrong Name", token: svc3.data.accessToken }),
+  })
+);
+eq(wrongNameLogin.status, 401, "Draft editor login rejects wrong name");
+
+const crossOriginEditorLogin = await draftLogin.POST(
+  new Request("https://aur.test/api/editorial/drafts/login", {
+    method: "POST",
+    headers: { origin: "https://evil.test", "content-type": "application/json" },
+    body: JSON.stringify({ name: "Editor UI Tester", token: svc3.data.accessToken }),
+  })
+);
+eq(crossOriginEditorLogin.status, 403, "Draft editor login blocks cross-origin requests");
+
+await callAdmin({ action: "service_revoke", id: svc3.data.service.id }, { token: ownerToken });
+const revokedEditorLogin = await draftLogin.POST(
+  new Request("https://aur.test/api/editorial/drafts/login", {
+    method: "POST",
+    headers: { origin: "https://aur.test", "content-type": "application/json" },
+    body: JSON.stringify({ name: "Editor UI Tester", token: svc3.data.accessToken }),
+  })
+);
+eq(revokedEditorLogin.status, 401, "Revoked draft editor token rejected at login");
+
 console.log(`PASS: ${checks} editorial, Columns, draft-service, sitemap, and publishedAt assertions passed.`);
 sqlite.close();
