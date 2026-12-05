@@ -1095,6 +1095,28 @@ html[data-theme="light"] .public-site .ask-status.error { color: #b42318; }
   background: var(--st-wash);
   border: 1px solid var(--line);
 }
+.public-site .about-manifesto > .about-story-media {
+  padding: 0;
+  height: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  align-items: stretch;
+}
+.public-site .about-manifesto > .about-story-media > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.public-site .about-manifesto > .about-story-media > .eyebrow {
+  position: static;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 10px;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+}
 .public-site .team-join {
   background: var(--st-wash);
   border: 1px dashed var(--st-line2);
