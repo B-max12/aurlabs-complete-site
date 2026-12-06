@@ -158,10 +158,10 @@ const callAdmin = async (body, opts) => {
 eq(defaultContent.settings.githubUrl, "https://github.com/B-max12/aurlabs-complete-site", "Default GitHub URL set");
 eq(defaultContent.settings.instagramUrl, "https://www.instagram.com/aur_labs/", "Default Instagram URL set");
 eq(defaultContent.settings.whatsappUrl, "https://whatsapp.com/channel/0029Vb9SqTH5Ui2cFCzFxU3y", "Default WhatsApp Channel URL set");
-eq(defaultContent.settings.youtubeUrl, "https://www.youtube.com/channel/UCiRAlbKS4SOzQwYV7SDNZHQ", "Default YouTube URL set");
+eq(defaultContent.settings.youtubeUrl, "https://www.youtube.com/@aurlabs", "Default YouTube URL set");
 eq(defaultContent.settings.facebookUrl, "https://www.facebook.com/people/Aur-Labs/61596970122791/", "Default Facebook Page URL set");
-eq(defaultContent.settings.tiktokUrl, "", "TikTok stays blank until verified");
-eq(defaultContent.settings.linkedinUrl, "", "LinkedIn stays blank until verified");
+eq(defaultContent.settings.tiktokUrl, "https://www.tiktok.com/@open.dot1", "Default TikTok URL set");
+eq(defaultContent.settings.linkedinUrl, "", "LinkedIn stays blank until a public Company Page URL exists");
 ok(settingsSchema.safeParse(defaultContent.settings).success, "Default settings pass schema validation");
 
 // 2. Strict URL validation: valid platform URLs
@@ -201,7 +201,7 @@ const invalidCases = [
   ["facebookUrl", "https://www.facebook.com/profile.php", "profile.php without numeric id"],
   ["tiktokUrl", "https://www.tiktok.com/@aurlabs/video/1234567890", "individual TikTok video"],
   ["tiktokUrl", "https://www.tiktok.com/aurlabs", "TikTok URL missing @handle"],
-  ["linkedinUrl", "https://www.linkedin.com/in/awab", "personal LinkedIn profile rejected"],
+  ["linkedinUrl", "https://www.linkedin.com/in/awab-hammad-128aa4300", "personal LinkedIn profile rejected"],
   ["linkedinUrl", "https://www.linkedin.com/company/aur-labs/admin/", "LinkedIn admin link rejected"],
   ["xUrl", "https://x.com/aurlabs/status/123456789", "individual X post rejected"],
   ["discordUrl", "https://discord.com/channels/123/456", "Discord channel URL rejected"],
@@ -240,6 +240,7 @@ deepEq(
     VERIFIED_SOCIAL_DEFAULTS.instagramUrl,
     VERIFIED_SOCIAL_DEFAULTS.whatsappUrl,
     VERIFIED_SOCIAL_DEFAULTS.facebookUrl,
+    VERIFIED_SOCIAL_DEFAULTS.tiktokUrl,
   ],
   "Organization sameAs includes verified brand profiles and excludes personal-user repo URL & blanks"
 );
@@ -288,11 +289,12 @@ sqlite
 const loadedOlder = await readContent();
 eq(loadedOlder.settings.githubUrl, "https://github.com/B-max12/aurlabs-complete-site", "Older record preserves existing githubUrl");
 eq(loadedOlder.settings.xUrl, "https://x.com/aurlabs", "Older record preserves other platform field (xUrl)");
-eq(loadedOlder.settings.youtubeUrl, "", "Older record explicit blank youtubeUrl stays blank");
-eq(loadedOlder.settings.instagramUrl, "", "Older record explicit blank instagramUrl stays blank");
+eq(loadedOlder.settings.youtubeUrl, VERIFIED_SOCIAL_DEFAULTS.youtubeUrl, "Pre-migration legacy record picks up verified YouTube default");
+eq(loadedOlder.settings.instagramUrl, VERIFIED_SOCIAL_DEFAULTS.instagramUrl, "Pre-migration legacy record picks up verified Instagram default");
 eq(loadedOlder.settings.whatsappUrl, VERIFIED_SOCIAL_DEFAULTS.whatsappUrl, "Missing whatsappUrl in older record loads cleanly");
 eq(loadedOlder.settings.facebookUrl, VERIFIED_SOCIAL_DEFAULTS.facebookUrl, "Missing facebookUrl in older record loads cleanly");
-eq(loadedOlder.settings.tiktokUrl, "", "Missing tiktokUrl in older record loads blank");
+eq(loadedOlder.settings.tiktokUrl, VERIFIED_SOCIAL_DEFAULTS.tiktokUrl, "Missing tiktokUrl in older record loads verified TikTok default");
+eq(loadedOlder.settings.linkedinUrl, "", "LinkedIn stays blank in older record");
 
 // 7. Studio save, reload persistence, invalid URL rejection, and clearing defaults
 process.env.AUR_ADMIN_SETUP_TOKEN = "social-test-setup-token-with-at-least-32-chars";
@@ -321,7 +323,7 @@ eq(saveAdded.status, 200, "Saving settings with verified links succeeds");
 const reloadedAdded = await (await contentApi.GET()).json();
 eq(reloadedAdded.settings.instagramUrl, "https://www.instagram.com/aur_labs/", "Instagram persists on reload");
 eq(reloadedAdded.settings.whatsappUrl, "https://whatsapp.com/channel/0029Vb9SqTH5Ui2cFCzFxU3y", "WhatsApp Channel persists on reload");
-eq(reloadedAdded.settings.youtubeUrl, "https://www.youtube.com/channel/UCiRAlbKS4SOzQwYV7SDNZHQ", "YouTube persists on reload");
+eq(reloadedAdded.settings.youtubeUrl, "https://www.youtube.com/@aurlabs", "YouTube persists on reload");
 eq(reloadedAdded.settings.facebookUrl, "https://www.facebook.com/people/Aur-Labs/61596970122791/", "Facebook persists on reload");
 eq(reloadedAdded.settings.tiktokUrl, "https://www.tiktok.com/@aurlabs", "Added TikTok persists on reload");
 eq(reloadedAdded.settings.linkedinUrl, "https://www.linkedin.com/company/aur-labs", "Added LinkedIn persists on reload");
@@ -389,8 +391,8 @@ const extractAnchors = (html) =>
 const footerLinks = extractAnchors(footerHtml);
 const contactLinks = extractAnchors(contactHtml);
 
-eq(footerLinks.length, 5, "Footer renders all 5 verified default social links");
-eq(contactLinks.length, 5, "Contact renders the exact same 5 social links");
+eq(footerLinks.length, 6, "Footer renders all 6 verified default social links");
+eq(contactLinks.length, 6, "Contact renders the exact same 6 social links");
 deepEq(
   footerLinks.map((x) => [x.text, x.href]),
   contactLinks.map((x) => [x.text, x.href]),

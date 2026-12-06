@@ -36,7 +36,7 @@ export const SOCIAL_PLATFORMS: readonly SocialPlatformMeta[] = [
     key: "youtubeUrl",
     label: "YouTube",
     adminLabel: "YouTube channel URL (optional)",
-    placeholder: "https://www.youtube.com/channel/UC...",
+    placeholder: "https://www.youtube.com/@aurlabs",
     hint: "Public YouTube channel URL (/@handle, /channel/..., /c/..., or /user/...). Do not use Studio or video links.",
     hosts: ["youtube.com", "www.youtube.com", "m.youtube.com"],
   },
@@ -68,8 +68,8 @@ export const SOCIAL_PLATFORMS: readonly SocialPlatformMeta[] = [
     key: "tiktokUrl",
     label: "TikTok",
     adminLabel: "TikTok URL (optional)",
-    placeholder: "https://www.tiktok.com/@handle",
-    hint: "Confirmed public TikTok profile URL starting with /@. Leave blank until verified.",
+    placeholder: "https://www.tiktok.com/@open.dot1",
+    hint: "Confirmed public TikTok profile URL starting with /@. Do not use individual video links.",
     hosts: ["tiktok.com", "www.tiktok.com", "m.tiktok.com"],
   },
   {
@@ -104,15 +104,15 @@ export const SOCIAL_PLATFORM_MAP: Record<SocialKey, SocialPlatformMeta> = Object
 
 /**
  * Verified official Aur Labs public destinations.
- * TikTok and LinkedIn remain intentionally blank until verified public URLs are confirmed.
+ * LinkedIn remains intentionally blank until a public Aur Labs Company Page URL exists.
  */
 export const VERIFIED_SOCIAL_DEFAULTS: Record<SocialKey, string> = {
   githubUrl: "https://github.com/B-max12/aurlabs-complete-site",
-  youtubeUrl: "https://www.youtube.com/channel/UCiRAlbKS4SOzQwYV7SDNZHQ",
+  youtubeUrl: "https://www.youtube.com/@aurlabs",
   instagramUrl: "https://www.instagram.com/aur_labs/",
   whatsappUrl: "https://whatsapp.com/channel/0029Vb9SqTH5Ui2cFCzFxU3y",
   facebookUrl: "https://www.facebook.com/people/Aur-Labs/61596970122791/",
-  tiktokUrl: "",
+  tiktokUrl: "https://www.tiktok.com/@open.dot1",
   linkedinUrl: "",
   xUrl: "",
   discordUrl: "",

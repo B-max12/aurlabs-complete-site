@@ -9,9 +9,13 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
     if(row.kind==="settings"){
       if(!row.deleted){
         const parsed=JSON.parse(row.data) as Record<string,unknown>;
+        const isPreSocialMigration=!("facebookUrl" in parsed)&&!("tiktokUrl" in parsed)&&!("whatsappUrl" in parsed);
         const next:Record<string,unknown>={...data.settings};
         for(const [k,v] of Object.entries(parsed)){
           if(v===undefined)continue;
+          if(isPreSocialMigration&&(k==="youtubeUrl"||k==="instagramUrl"||k==="githubUrl")&&(v===""||v===null)){
+            continue;
+          }
           next[k]=v===null&&typeof next[k]==="string"?"":v;
         }
         data.settings=next as SiteContent["settings"];
