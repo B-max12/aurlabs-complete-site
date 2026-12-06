@@ -1462,31 +1462,93 @@ html[data-theme="light"] .public-site .gh-star-connect {
   border-color: #9a8c78;
 }
 
-/* Social accounts pills in Footer & Contact */
+/* Social accounts section & pills in Footer & Contact */
+.public-site .social-block {
+  margin-top: 20px;
+  max-width: 100%;
+}
+.public-site .social-block-contact {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.public-site .social-block .social-heading {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.public-site .social-block .social-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 36ch;
+}
 .public-site .footer-social,
 .public-site .contact-socials {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  max-width: 100%;
 }
-.public-site .footer-social > a,
-.public-site .contact-socials > a {
+.public-site .footer-social > li,
+.public-site .contact-socials > li {
+  display: flex;
+  max-width: 100%;
+}
+.public-site .footer-social > li > a,
+.public-site .contact-socials > li > a {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--white);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--ink);
+  max-width: 100%;
+  box-sizing: border-box;
 }
-.public-site .footer-social > a:hover,
-.public-site .contact-socials > a:hover {
+.public-site .social-platform-icon {
+  flex-shrink: 0;
+  color: #8d6613;
+}
+html[data-theme="dark"] .public-site .social-platform-icon {
+  color: #d4a84f;
+}
+.public-site .footer-social > li > a:hover,
+.public-site .contact-socials > li > a:hover {
   background: var(--st-fill);
   border-color: #9a8c78;
+  color: var(--ink);
+}
+.public-site .footer-social > li > a:focus-visible,
+.public-site .contact-socials > li > a:focus-visible {
+  outline: 2px solid #8d6613;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(141, 102, 19, 0.28);
+}
+html[data-theme="dark"] .public-site .footer-social > li > a:focus-visible,
+html[data-theme="dark"] .public-site .contact-socials > li > a:focus-visible {
+  outline-color: #e2b85b;
+  box-shadow: 0 0 0 4px rgba(226, 184, 91, 0.3);
+}
+@media (max-width: 640px) {
+  .public-site .footer-social > li > a,
+  .public-site .contact-socials > li > a {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
 }
 
 /* Enhanced welcome / returning-account detection popup */

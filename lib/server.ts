@@ -6,7 +6,18 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
   const rows=await database().prepare("SELECT id, kind, data, published, deleted, updated_at FROM content").all<{id:string;kind:ContentKind;data:string;published:number;deleted:number;updated_at?:number}>();
   const data=structuredClone(defaultContent);
   for(const row of rows.results){
-    if(row.kind==="settings"){if(!row.deleted)data.settings={...data.settings,...JSON.parse(row.data)};continue;}
+    if(row.kind==="settings"){
+      if(!row.deleted){
+        const parsed=JSON.parse(row.data) as Record<string,unknown>;
+        const next:Record<string,unknown>={...data.settings};
+        for(const [k,v] of Object.entries(parsed)){
+          if(v===undefined)continue;
+          next[k]=v===null&&typeof next[k]==="string"?"":v;
+        }
+        data.settings=next as SiteContent["settings"];
+      }
+      continue;
+    }
     const list=data[row.kind];if(!Array.isArray(list))continue;
     const i=list.findIndex(x=>x.id===row.id);if(i>=0)list.splice(i,1);
     if(!row.deleted&&(includeDrafts||row.published)){

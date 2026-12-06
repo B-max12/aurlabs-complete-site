@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import type { SiteContent, ContentKind, Settings, Release } from "@/lib/content";
 import { PLATFORMS } from "@/lib/content";
+import { SOCIAL_PLATFORMS, validateSocialUrl } from "@/lib/social";
 import { Mark } from "./visuals";
 import Auri from "./auri";
 import { GUIDE_FIELDS } from "@/lib/auri-guides";
@@ -2520,14 +2521,29 @@ function SettingsEditor({
 }) {
   const [s, setS] = useState(settings);
   const [upBusy, setUpBusy] = useState(false);
-  const field = (key: keyof Settings, label: string, area = false, type = "text", hint = "") => (
+  const [socialError, setSocialError] = useState("");
+  useEffect(() => {
+    setS(settings);
+  }, [settings]);
+  const field = (
+    key: keyof Settings,
+    label: string,
+    area = false,
+    type = "text",
+    hint = "",
+    placeholder = ""
+  ) => (
     <Input
       label={label}
       value={String(s[key] ?? "")}
-      onChange={(v) => setS((d) => ({ ...d, [key]: v }))}
+      onChange={(v) => {
+        setSocialError("");
+        setS((d) => ({ ...d, [key]: v }));
+      }}
       area={area}
       type={type}
       hint={hint}
+      placeholder={placeholder}
     />
   );
 
@@ -2536,7 +2552,17 @@ function SettingsEditor({
       className="admin-editor"
       onSubmit={(e) => {
         e.preventDefault();
-        save(s);
+        const cleaned: Settings = { ...s };
+        for (const p of SOCIAL_PLATFORMS) {
+          const check = validateSocialUrl(p.key, cleaned[p.key]);
+          if (!check.ok) {
+            setSocialError(`${p.label}: ${check.error}`);
+            return;
+          }
+          cleaned[p.key] = check.value;
+        }
+        setSocialError("");
+        save(cleaned);
       }}
     >
       <h2>Identity &amp; home page</h2>
@@ -2598,15 +2624,28 @@ function SettingsEditor({
 
       <h2>Social accounts</h2>
       <p className="muted guide-editor-note">
-        Add links to your official social accounts. Any configured accounts appear in the website footer and contact page.
+        Add official HTTPS links for Aur Labs. Configured accounts appear in the footer “Follow Aur Labs” section, on /contact, and in Organization JSON-LD where applicable. Clear any field and save to remove its link everywhere.
       </p>
+      {socialError && (
+        <div className="form-error" role="alert" style={{ marginBottom: 16 }}>
+          {socialError}
+        </div>
+      )}
       <div className="fields-grid">
-        {field("githubUrl", "GitHub URL (optional)", false, "url")}
-        {field("youtubeUrl", "YouTube channel URL (optional)", false, "url")}
-        {field("xUrl", "X / Twitter URL (optional)", false, "url")}
-        {field("linkedinUrl", "LinkedIn URL (optional)", false, "url")}
-        {field("instagramUrl", "Instagram URL (optional)", false, "url")}
-        {field("discordUrl", "Discord community URL (optional)", false, "url")}
+        {SOCIAL_PLATFORMS.map((p) => (
+          <Input
+            key={p.key}
+            label={p.adminLabel}
+            type="url"
+            value={String(s[p.key] ?? "")}
+            placeholder={p.placeholder}
+            hint={p.hint}
+            onChange={(v) => {
+              setSocialError("");
+              setS((d) => ({ ...d, [p.key]: v }));
+            }}
+          />
+        ))}
       </div>
 
       <h2>Auri’s field guidance</h2>

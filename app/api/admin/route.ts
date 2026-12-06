@@ -459,6 +459,9 @@ export async function POST(req: Request) {
         .run();
       await audit(user, "content.save", b.kind + ":" + id);
       const extraPaths: string[] = [];
+      if (b.kind === "settings") {
+        extraPaths.push("/", "/contact", "/about");
+      }
       if (d.slug) {
         if (b.kind === "products") {
           extraPaths.push("/" + d.slug, "/products/" + d.slug);

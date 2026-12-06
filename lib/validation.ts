@@ -1,8 +1,17 @@
 import { z } from "zod";
 import { EDITORIAL_KINDS, PLATFORMS } from "./content";
+import { validateSocialUrl, type SocialKey } from "./social";
 const short = z.string().trim().min(1).max(160);
 const text = z.string().trim().max(30000);
 export const safeURL = z.string().trim().max(2000).refine(v => {if(!v)return true;try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}}, "Use a complete HTTPS URL.");
+export function socialURL(key: SocialKey) {
+  return z.string().trim().max(2000).default("").superRefine((v, ctx) => {
+    const res = validateSocialUrl(key, v);
+    if (!res.ok) {
+      ctx.addIssue({ code: "custom", message: res.error });
+    }
+  });
+}
 const imageURL = z.string().trim().max(2000).refine(v=>!v||/^\/api\/media\/[a-f0-9-]+\.(png|jpg|webp|gif)$/.test(v)||safeURL.safeParse(v).success,"Use an uploaded image or HTTPS image URL.");
 export const videoURL = z.string().trim().max(2000).refine(v=>!v||/^\/api\/media\/[a-f0-9-]+\.(mp4|webm)$/.test(v)||safeURL.safeParse(v).success,"Use an uploaded MP4/WebM video or HTTPS video URL.");
 const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100);
@@ -50,7 +59,7 @@ export const editorialDraftUpdateSchema=z.object({
   references:z.array(z.object({label:short,url:safeURL.refine(v=>!!v,"Add a reference URL.")})).max(20).optional(),
 });
 export const teamSchema=z.object({...base,name:short,role:short,bio:z.string().trim().max(1000),initials:z.string().min(1).max(4),image:imageURL,url:safeURL});
-export const settingsSchema=z.object({name:short,email:z.string().email().max(254),tagline:short,heroLine1:short,heroLine2:short,heroDescription:z.string().min(10).max(600),mission:z.string().min(10).max(500),about:text,introVideo:videoURL.default(""),donationIntro:text,donationUrl:safeURL,donationMonthlyUrl:safeURL,donationProvider:short,donationTransparency:text,githubUrl:safeURL,youtubeUrl:safeURL.default(""),xUrl:safeURL.default(""),linkedinUrl:safeURL.default(""),instagramUrl:safeURL.default(""),discordUrl:safeURL.default(""),footerNote:short,hiring:z.boolean(),auriGuides:z.record(z.string().regex(/^[a-z-]{1,40}$/),z.string().trim().max(350)).default({}).refine(v=>Object.keys(v).length<=40,"Use at most 40 guidance rules.")});
+export const settingsSchema=z.object({name:short,email:z.string().email().max(254),tagline:short,heroLine1:short,heroLine2:short,heroDescription:z.string().min(10).max(600),mission:z.string().min(10).max(500),about:text,introVideo:videoURL.default(""),donationIntro:text,donationUrl:safeURL,donationMonthlyUrl:safeURL,donationProvider:short,donationTransparency:text,githubUrl:socialURL("githubUrl"),youtubeUrl:socialURL("youtubeUrl"),xUrl:socialURL("xUrl"),linkedinUrl:socialURL("linkedinUrl"),instagramUrl:socialURL("instagramUrl"),discordUrl:socialURL("discordUrl"),facebookUrl:socialURL("facebookUrl"),tiktokUrl:socialURL("tiktokUrl"),whatsappUrl:socialURL("whatsappUrl"),footerNote:short,hiring:z.boolean(),auriGuides:z.record(z.string().regex(/^[a-z-]{1,40}$/),z.string().trim().max(350)).default({}).refine(v=>Object.keys(v).length<=40,"Use at most 40 guidance rules.")});
 const profile={name:z.string().trim().min(2,"Please enter your name.").max(120),email:z.string().trim().email("Use an email such as you@example.com.").max(254),website:z.string().max(0),consent:z.literal(true)};
 export const joinSchema=z.object({...profile,kind:z.literal("join"),role:z.enum(["Frontend development","Backend development","Mobile development","UI/UX design","DevOps & infrastructure","Quality & accessibility","Research & writing","Community & support"]),stack:z.string().trim().min(2).max(500),experience:z.enum(["Learning / first contribution","Less than 1 year","1–3 years","3+ years"]),portfolio:safeURL,timezone:z.string().trim().min(2).max(100),hours:z.enum(["1–3 hours","4–7 hours","8–15 hours","16+ hours"]),availability:z.string().trim().min(3).max(500),motivation:z.string().trim().min(30,"Tell us a little more—at least 30 characters.").max(3000),problem:z.string().trim().min(30).max(3000),collaboration:z.string().trim().min(20).max(2000),volunteer:z.literal(true),idempotencyKey:z.string().uuid()});
 export const contactSchema=z.object({...profile,kind:z.literal("contact"),topic:z.enum(["A problem to solve","Product support","Partnership","Donation question","Something else"]),subject:z.string().trim().min(4).max(160),product:z.string().max(160),platform:z.string().max(100),message:z.string().trim().min(30,"Please give us at least 30 characters of context.").max(5000),idempotencyKey:z.string().uuid()});

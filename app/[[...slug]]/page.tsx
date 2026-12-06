@@ -87,24 +87,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const canonicalUrl = `${SITE}/products/${product.slug}`;
       const images =
         product.screenshots.length > 0
-          ? product.screenshots.map((s) => ({ url: s.startsWith("/") ? SITE + s : s }))
-          : [{ url: `${SITE}/assets/aur-sculpture.png` }];
+          ? product.screenshots.map((s, idx) => ({
+              url: s.startsWith("/") ? SITE + s : s,
+              alt:
+                idx === 0
+                  ? `${product.name} — ${product.tagline}`
+                  : `${product.name} screenshot ${idx + 1}`,
+            }))
+          : [
+              {
+                url: `${SITE}/assets/aur-sculpture.png`,
+                width: 1254,
+                height: 1254,
+                alt: `${product.name} by Aur Labs`,
+              },
+            ];
       return {
         title,
         description,
         keywords: product.keyword || product.name,
         openGraph: {
-          title: product.name,
-          description: product.tagline,
+          title,
+          description,
           url: canonicalUrl,
           siteName: "Aur Labs",
+          locale: "en_US",
           images,
           type: "website",
         },
         twitter: {
           card: "summary_large_image",
-          title: product.name,
-          description: product.tagline,
+          title,
+          description,
           images: images.map((i) => i.url),
         },
         alternates: {
@@ -144,12 +158,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title = "The collection — Aur Labs";
   }
 
-  const ogImages = [
-    {
-      url: image ? (image.startsWith("/") ? SITE + image : image) : `${SITE}/assets/aur-sculpture.png`,
-      ...(imageAlt ? { alt: imageAlt } : {}),
-    },
-  ];
+  const ogImages = image
+    ? [
+        {
+          url: image.startsWith("/") ? SITE + image : image,
+          alt: imageAlt || title,
+        },
+      ]
+    : [
+        {
+          url: `${SITE}/assets/aur-sculpture.png`,
+          width: 1254,
+          height: 1254,
+          alt: "Aur Labs — Good software. For everyone.",
+        },
+      ];
 
   return {
     title,
@@ -161,6 +184,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonicalUrl,
       siteName: "Aur Labs",
+      locale: "en_US",
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(authors ? { authors } : {}),
@@ -271,7 +295,7 @@ export default async function Page({ params }: Props) {
 
   let pageLd: unknown = null;
   if (segments.length === 0) {
-    pageLd = organizationJsonLd();
+    pageLd = organizationJsonLd(content.settings);
   } else if (segments[0] === "products" && !segments[1]) {
     pageLd = generateCollectionJsonLd(
       "Aur Labs Products",

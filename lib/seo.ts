@@ -1,4 +1,5 @@
-import type { Product, Article, EditorialKind } from "./content";
+import type { Product, Article, EditorialKind, Settings } from "./content";
+import { getOrganizationSameAs } from "./social";
 
 export const SITE = "https://aurlabs.online";
 
@@ -71,13 +72,33 @@ export function productJsonLd(p: Product) {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-export const organizationJsonLd = () => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "Organization", "@id": SITE + "/#org", name: "Aur Labs", url: SITE, logo: SITE + "/favicon.svg", description: "An independent, non-profit software lab building useful free tools for people everywhere.", email: "aur@aurlabs.online", contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "aur@aurlabs.online", availableLanguage: "English" } },
-    { "@type": "WebSite", "@id": SITE + "/#site", name: "Aur Labs", url: SITE, publisher: { "@id": SITE + "/#org" } },
-  ],
-});
+export const organizationJsonLd = (settings?: Partial<Settings>) => {
+  const sameAs = getOrganizationSameAs(settings);
+  const email = settings?.email?.trim() || "aur@aurlabs.online";
+  const name = settings?.name?.trim() || "Aur Labs";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name,
+        url: SITE,
+        logo: SITE + "/favicon.svg",
+        description: "An independent, non-profit software lab building useful free tools for people everywhere.",
+        email,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email,
+          availableLanguage: "English",
+        },
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+      },
+      { "@type": "WebSite", "@id": SITE + "/#site", name, url: SITE, publisher: { "@id": SITE + "/#org" } },
+    ],
+  };
+};
 
 export const jsonLdScript = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
 
