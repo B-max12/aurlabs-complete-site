@@ -19,6 +19,9 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
           next[k]=v===null&&typeof next[k]==="string"?"":v;
         }
         data.settings=next as SiteContent["settings"];
+        if(/^aur@aurlabs\.online$/i.test(data.settings.email||"")){
+          data.settings.email="aur@aurlabs.online";
+        }
       }
       continue;
     }

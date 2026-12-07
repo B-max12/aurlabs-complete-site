@@ -74,7 +74,8 @@ export function productJsonLd(p: Product) {
 
 export const organizationJsonLd = (settings?: Partial<Settings>) => {
   const sameAs = getOrganizationSameAs(settings);
-  const email = settings?.email?.trim() || "aur@aurlabs.online";
+  const rawEmail = settings?.email?.trim() || "aur@aurlabs.online";
+  const email = /^aur@aurlabs\.online$/i.test(rawEmail) ? "aur@aurlabs.online" : rawEmail;
   const name = settings?.name?.trim() || "Aur Labs";
   return {
     "@context": "https://schema.org",
@@ -231,7 +232,7 @@ export function generateArticleJsonLd(article: Article, section: EditorialKind) 
     ? article.cover.startsWith("/")
       ? SITE + article.cover
       : article.cover
-    : `${SITE}/assets/aur-sculpture.png`;
+    : `${SITE}/og-aur-labs.jpg`;
   const datePublished = article.publishedAt || article.date;
 
   return {

@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["postgres"],
   productionBrowserSourceMaps: false,
-  experimental: { inlineCss: true },
   images: {
     formats: ["image/avif", "image/webp"],
     localPatterns: [{ pathname: "/api/media/**" }],

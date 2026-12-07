@@ -82,7 +82,7 @@ html[data-theme="dark"] .public-site {
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 12px;
+  gap: 10px;
   box-sizing: border-box;
   overflow: visible;
 }
@@ -129,7 +129,7 @@ html[data-theme="dark"] .public-site .site-header nav {
   font-weight: 500;
   color: var(--ink);
   opacity: 0.82;
-  padding: 8px 16px;
+  padding: 8px 13px;
   border-radius: 999px;
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap !important;
@@ -196,11 +196,16 @@ html[data-theme="dark"] .public-site .site-header nav a:hover:not(.active) {
   display: none;
 }
 
+.public-site .visitor-signin-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
 /* ==========================================================================
-   Intermediate Responsive Compaction (Screens 941px to 1220px)
-   Prevents text wrapping and clipping on laptops, tablets in landscape, and split windows
+   Intermediate Responsive Compaction (Screens 941px to 1360px)
+   Prevents text wrapping and clipping on 1280px laptops, tablets in landscape, and split windows
    ========================================================================== */
-@media (max-width: 1220px) {
+@media (max-width: 1360px) {
   .public-site .site-header {
     padding: 10px 14px 4px;
     top: 8px;
@@ -574,6 +579,11 @@ html[data-theme="light"] .public-site .status-pill.development { background: #e4
 .public-site .footer-top > div:not(:first-child):not(:last-child) > a:hover { color: var(--ink); }
 .public-site .footer-callout h2, .public-site .footer-callout p { letter-spacing: -0.03em; }
 .public-site .footer-bottom { color: var(--muted); }
+@media (min-width: 769px) {
+  .public-site .footer-bottom {
+    padding-right: 112px;
+  }
+}
 
 /* Forms */
 .public-site input:not([type="checkbox"]):not([type="radio"]),
@@ -2371,4 +2381,118 @@ html[data-theme="dark"] .visitor-provider:hover {
   font-size: 12px;
   color: var(--muted);
   text-align: right;
+}
+
+/* Product version pill on cards */
+.public-site .product-version-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #73530f;
+  background: rgba(141, 102, 19, 0.12);
+  border-color: rgba(141, 102, 19, 0.28) !important;
+}
+html[data-theme="dark"] .public-site .product-version-pill {
+  color: #e6c677;
+  background: rgba(212, 168, 79, 0.14);
+  border-color: rgba(212, 168, 79, 0.34) !important;
+}
+
+/* Article Table of Contents */
+.public-site .article-toc {
+  margin: 0 0 28px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--st-wash);
+  border: 1px solid var(--line);
+}
+.public-site .article-toc > .eyebrow {
+  margin-bottom: 10px;
+  color: #73530f;
+}
+html[data-theme="dark"] .public-site .article-toc > .eyebrow {
+  color: #d4a84f;
+}
+.public-site .article-toc > ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.public-site .article-toc li {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.public-site .article-toc li.toc-sub {
+  margin-left: 14px;
+  font-size: 13px;
+}
+.public-site .article-toc a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.public-site .article-toc a:hover,
+.public-site .article-toc a:focus-visible {
+  color: #8d6613;
+  border-bottom-color: currentColor;
+}
+html[data-theme="dark"] .public-site .article-toc a:hover,
+html[data-theme="dark"] .public-site .article-toc a:focus-visible {
+  color: #e2b85b;
+}
+
+/* Related Tools cross-linking block on articles */
+.public-site .article-related-tools {
+  margin: 40px 0 12px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--st-wash);
+  border: 1px solid var(--line);
+}
+.public-site .related-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.public-site .related-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.public-site .related-tool-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.public-site .related-tool-card:hover {
+  border-color: #8d6613;
+  background: var(--st-fill);
+}
+.public-site .related-tool-card b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.public-site .related-tool-card p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .public-site .related-tools-grid {
+    grid-template-columns: 1fr;
+  }
 }

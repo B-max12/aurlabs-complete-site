@@ -11,7 +11,7 @@ export type ContentKind = "products" | "journal" | "research" | "columns" | "tea
 
 export const defaultContent: SiteContent = {
   settings: {
-    name: "Aur Labs", email: "aur@Aurlabs.online", tagline: "Good software. For everyone.",
+    name: "Aur Labs", email: "aur@aurlabs.online", tagline: "Good software. For everyone.",
     heroLine1: "Good software.", heroLine2: "For everyone.",
     heroDescription: "Useful tools. Thoughtful design. Zero price tags. We’re an independent, non-profit team building software that puts people first.",
     mission: "We believe great software should open doors. Not put a price on them.",

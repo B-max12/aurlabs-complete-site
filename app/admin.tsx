@@ -107,6 +107,89 @@ function SeoCheck({ e }: { e: any }) {
   );
 }
 
+function EditorialSeoCheck({ e, section }: { e: any; section: string }) {
+  const clipText = (s: string, n: number) => {
+    const c = s.replace(/\s+/g, " ").trim();
+    return c.length <= n ? c : c.slice(0, n - 1) + "…";
+  };
+  const customTitle = String(e.seoTitle || "").trim();
+  const baseTitle = String(e.title || "").trim();
+  const withBrand = baseTitle ? `${baseTitle} — Aur Labs` : "";
+  const title = customTitle || (withBrand.length <= 60 ? withBrand : clipText(baseTitle, 60));
+  const desc = clipText(String(e.seoDescription || "").trim() || String(e.summary || "").trim(), 160);
+  const cover = String(e.cover || "").trim();
+  const coverAlt = String(e.coverAlt || "").trim();
+  const headingCount = String(e.body || "")
+    .split(/\n\s*\n/)
+    .filter((b) => /^#{2,3}\s+/.test(b.trim())).length;
+  const refCount = Array.isArray(e.references) ? e.references.filter((r: any) => r?.url).length : 0;
+
+  const rows: [boolean, string][] = [
+    [title.length >= 25 && title.length <= 65, `Search title is ${title.length} characters (aim for 25 to 65)`],
+    [desc.length >= 70 && desc.length <= 160, `Meta description is ${desc.length} characters (aim for 70 to 160)`],
+    [!!cover, cover ? "Cover image is set for article cards and social previews" : "Add a cover image (currently falls back to default Aur Labs card)"],
+    [!cover || coverAlt.length >= 10, !cover ? "Add cover alt text once a cover image is uploaded" : coverAlt.length >= 10 ? "Cover image alt text is set for accessibility & OpenGraph" : "Add descriptive cover alt text (at least 10 characters)"],
+    [headingCount >= 2, headingCount >= 2 ? `${headingCount} section headings (Table of Contents enabled)` : "Add at least 2 ## headings to enable the article Table of Contents"],
+    [refCount >= 1, refCount >= 1 ? `${refCount} reference link${refCount === 1 ? "" : "s"} added` : "Consider adding source references for readers"],
+  ];
+
+  return (
+    <div style={{ marginTop: 14, display: "grid", gap: 14 }}>
+      <div className="serp-preview" aria-label="Editorial Google search snippet preview">
+        <span className="serp-label">Search result preview</span>
+        <div className="serp-url">
+          https://aurlabs.online › {section} › {e.slug || "article-slug"}
+        </div>
+        <div className="serp-title">{title || "Article Title — Aur Labs"}</div>
+        <p className="serp-desc">
+          {desc || "Add a summary or SEO description to preview how this article appears in Google Search."}
+        </p>
+        <div className="serp-meta">
+          {section === "columns" ? "Opinion · " : ""}
+          {e.tag || "Topic"} · {e.author || "Aur Labs"}
+        </div>
+      </div>
+
+      <div
+        className="serp-preview"
+        aria-label="Social share card preview"
+        style={{ padding: 0, overflow: "hidden" }}
+      >
+        <div style={{ padding: "10px 14px 8px", borderBottom: "1px solid var(--line)" }}>
+          <span className="serp-label" style={{ margin: 0 }}>Social share preview (OpenGraph / X)</span>
+        </div>
+        <div style={{ background: "var(--st-wash)", aspectRatio: "1200 / 630", maxHeight: 220, overflow: "hidden" }}>
+          <img
+            src={cover || "/og-aur-labs.jpg"}
+            alt={coverAlt || title || "Aur Labs social card preview"}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        </div>
+        <div style={{ padding: "12px 14px" }}>
+          <div className="tiny muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            aurlabs.online
+          </div>
+          <div style={{ fontWeight: 600, fontSize: 14, marginTop: 3, color: "var(--ink)" }}>
+            {title || "Article Title — Aur Labs"}
+          </div>
+          <div className="tiny muted" style={{ marginTop: 4, lineHeight: 1.45 }}>
+            {desc || "Add a summary to preview your social link description."}
+          </div>
+        </div>
+      </div>
+
+      <ul className="seo-check" aria-label="Editorial SEO checklist">
+        {rows.map(([ok, msg], i) => (
+          <li key={i} className={ok ? "ok" : "warn"}>
+            <span aria-hidden="true">{ok ? "✓" : "!"}</span>
+            {msg}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 type TeamAdminRecord = { id: string; name: string; email: string; created_at: number };
 type ReleaseHealthRow = {
   product: string;
@@ -1996,6 +2079,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                               area
                             />
                           </div>
+                          <EditorialSeoCheck e={editor} section={section} />
                         </div>
                         {videoField("video", "Article / walkthrough video (optional)", editor.video || "", (v) =>
                           edit("video", v)

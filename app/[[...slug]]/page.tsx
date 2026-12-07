@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { readContent } from "@/lib/server";
-import { defaultContent, type EditorialKind } from "@/lib/content";
+import { defaultContent, type Article, type EditorialKind, type Product, type SiteContent } from "@/lib/content";
 import {
   SITE,
   articleDescription,
@@ -96,9 +96,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             }))
           : [
               {
-                url: `${SITE}/assets/aur-sculpture.png`,
-                width: 1254,
-                height: 1254,
+                url: `${SITE}/og-aur-labs.jpg`,
+                width: 1200,
+                height: 630,
                 alt: `${product.name} by Aur Labs`,
               },
             ];
@@ -167,9 +167,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ]
     : [
         {
-          url: `${SITE}/assets/aur-sculpture.png`,
-          width: 1254,
-          height: 1254,
+          url: `${SITE}/og-aur-labs.jpg`,
+          width: 1200,
+          height: 630,
           alt: "Aur Labs — Good software. For everyone.",
         },
       ];
@@ -196,6 +196,100 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: ogImages.map((i) => i.url),
     },
+  };
+}
+
+function slimArticle(a: Article, keepFull: boolean): Article {
+  if (keepFull) return a;
+  return {
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    summary: a.summary,
+    body: "",
+    tag: a.tag,
+    author: a.author,
+    date: a.date,
+    publishedAt: a.publishedAt,
+    cover: a.cover,
+    coverAlt: a.coverAlt,
+    coverCredit: a.coverCredit,
+    published: a.published,
+  };
+}
+
+function slimProduct(p: Product, keepFull: boolean): Product {
+  if (keepFull) {
+    return {
+      ...p,
+      privacyPolicy: p.privacyPolicy?.trim() ? "1" : "",
+      termsOfUse: p.termsOfUse?.trim() ? "1" : "",
+      supportText: p.supportText?.trim() ? "1" : "",
+    };
+  }
+  const latestRelease = p.releases.length
+    ? [...p.releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1).map((r) => ({
+        platform: r.platform,
+        version: r.version,
+        url: "",
+        architecture: r.architecture,
+        requirements: "",
+        checksum: "",
+        notes: "",
+        date: r.date,
+      }))
+    : [];
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    tagline: p.tagline,
+    description: "",
+    category: p.category,
+    platforms: p.platforms,
+    status: p.status,
+    featured: p.featured,
+    accent: p.accent,
+    visual: p.visual,
+    features: [],
+    screenshots: p.screenshots.slice(0, 1),
+    repository: p.repository,
+    license: p.license,
+    releases: latestRelease,
+    keyword: p.keyword,
+    published: p.published,
+  };
+}
+
+function slimContentForRoute(
+  content: SiteContent,
+  segments: string[],
+  activeProductSlug?: string | null
+): SiteContent {
+  if (segments[0] === "admin") {
+    return {
+      settings: content.settings,
+      products: [],
+      journal: [],
+      research: [],
+      columns: [],
+      team: [],
+    };
+  }
+  const activeKind =
+    segments[1] && (segments[0] === "journal" || segments[0] === "research" || segments[0] === "columns")
+      ? (segments[0] as EditorialKind)
+      : null;
+  const activeArticleSlug = activeKind ? segments[1] : null;
+  const keepTeam = segments[0] === "about";
+
+  return {
+    settings: content.settings,
+    products: content.products.map((p) => slimProduct(p, !!activeProductSlug && p.slug === activeProductSlug)),
+    journal: content.journal.map((a) => slimArticle(a, activeKind === "journal" && a.slug === activeArticleSlug)),
+    research: content.research.map((a) => slimArticle(a, activeKind === "research" && a.slug === activeArticleSlug)),
+    columns: content.columns.map((a) => slimArticle(a, activeKind === "columns" && a.slug === activeArticleSlug)),
+    team: keepTeam ? content.team : [],
   };
 }
 
@@ -228,6 +322,8 @@ export default async function Page({ params }: Props) {
     if (product) {
       const faqJsonLd = generateFaqJsonLd(product);
       const howToJsonLd = generateHowToJsonLd(product);
+      const slimmed = slimContentForRoute(content, segments, product.slug);
+      const slimmedProduct = slimmed.products.find((p) => p.slug === product.slug) || product;
       return (
         <>
           <script
@@ -250,7 +346,7 @@ export default async function Page({ params }: Props) {
             type="application/ld+json"
             dangerouslySetInnerHTML={jsonLdScript(generateBreadcrumbJsonLd(product))}
           />
-          <ProductTemplate product={product} content={content} />
+          <ProductTemplate product={slimmedProduct} content={slimmed} />
         </>
       );
     }
@@ -341,12 +437,13 @@ export default async function Page({ params }: Props) {
     }
   }
 
+  const slimmed = slimContentForRoute(content, segments, null);
   return (
     <>
       {pageLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(pageLd)} />
       )}
-      <Site content={content} path={"/" + segments.join("/")} storageError={storageError} />
+      <Site content={slimmed} path={"/" + segments.join("/")} storageError={storageError} />
     </>
   );
 }

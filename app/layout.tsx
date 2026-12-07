@@ -20,10 +20,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/aur-sculpture.png",
-        width: 1254,
-        height: 1254,
-        alt: "Aur Labs chrome sculpture",
+        url: "/og-aur-labs.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Aur Labs — Good software. For everyone.",
       },
     ],
   },
