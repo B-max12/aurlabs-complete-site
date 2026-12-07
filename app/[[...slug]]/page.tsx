@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (product) {
       const title = productTitle(product);
       const description = clip(productDescription(product), 155);
-      const canonicalUrl = `${SITE}/products/${product.slug}`;
+      const canonicalUrl = `${SITE}/${product.slug}`;
       const images =
         product.screenshots.length > 0
           ? product.screenshots.map((s, idx) => ({
@@ -304,7 +304,7 @@ export default async function Page({ params }: Props) {
         .filter((p) => p.published)
         .map((p) => ({
           name: p.name,
-          url: `${SITE}/products/${p.slug}`,
+          url: `${SITE}/${p.slug}`,
           description: p.tagline,
         }))
     );

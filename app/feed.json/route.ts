@@ -41,8 +41,8 @@ export async function GET() {
   const productItems = content.products
     .filter((p) => p.published && p.status === "released")
     .map((p) => ({
-      id: `${siteUrl}/products/${p.slug}`,
-      url: `${siteUrl}/products/${p.slug}`,
+      id: `${siteUrl}/${p.slug}`,
+      url: `${siteUrl}/${p.slug}`,
       title: `${p.name} (${p.platforms.join(", ")})`,
       summary: cleanDisplayText(p.tagline),
       content_text: cleanDisplayText(p.description),

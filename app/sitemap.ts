@@ -33,39 +33,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const p of d.products.filter((item) => item.published)) {
     const lastModified = p.updatedAt ? new Date(p.updatedAt) : undefined;
+    // Canonical product URLs live at /<slug> (proxy.ts 301-redirects /products/<slug> -> /<slug>).
+    // Per-product legal pages (/<slug>/privacy, /terms, /support) remain live and crawlable via
+    // robots.txt and product page links for OAuth/store verification, but are omitted from
+    // sitemap.xml so boilerplate legal subpages don't dilute crawl budget.
     items.push({
-      url: `${SITE}/products/${p.slug}`,
+      url: `${SITE}/${p.slug}`,
       ...(lastModified ? { lastModified } : {}),
       changeFrequency: "weekly",
       priority: 0.9,
     });
-    const legalMod = p.legalUpdatedAt
-      ? new Date(`${p.legalUpdatedAt}T12:00:00Z`)
-      : lastModified;
-    if (p.privacyPolicy?.trim()) {
-      items.push({
-        url: `${SITE}/${p.slug}/privacy`,
-        ...(legalMod ? { lastModified: legalMod } : {}),
-        changeFrequency: "yearly",
-        priority: 0.1,
-      });
-    }
-    if (p.termsOfUse?.trim()) {
-      items.push({
-        url: `${SITE}/${p.slug}/terms`,
-        ...(legalMod ? { lastModified: legalMod } : {}),
-        changeFrequency: "yearly",
-        priority: 0.1,
-      });
-    }
-    if (p.supportText?.trim()) {
-      items.push({
-        url: `${SITE}/${p.slug}/support`,
-        ...(legalMod ? { lastModified: legalMod } : {}),
-        changeFrequency: "yearly",
-        priority: 0.1,
-      });
-    }
   }
   for (const a of d.journal.filter((item) => item.published)) {
     items.push({

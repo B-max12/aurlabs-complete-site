@@ -120,7 +120,7 @@ export async function ProductLegalPage({
       <main className="reading-page legal" style={{ paddingTop: 48 }}>
         <div style={{ marginBottom: 28 }}>
           <Link
-            href={`/products/${product.slug}`}
+            href={`/${product.slug}`}
             className="text-link"
             style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
           >
@@ -175,7 +175,7 @@ export async function ProductLegalPage({
             fontSize: 13,
           }}
         >
-          <Link href={`/products/${product.slug}`} className="text-link">
+          <Link href={`/${product.slug}`} className="text-link">
             <ArrowLeft size={14} /> Return to {product.name}
           </Link>
           <div style={{ display: "flex", gap: 16 }}>

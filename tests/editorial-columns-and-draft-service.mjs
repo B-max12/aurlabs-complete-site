@@ -457,6 +457,9 @@ ok(urls.includes("https://aurlabs.online/research/staging-research-test"), "Publ
 ok(!urls.includes("https://aurlabs.online/journal/private-journal-draft"), "Unpublished draft excluded from sitemap.xml");
 ok(!existsSync(resolve(root, "public/sitemap.xml")), "Duplicate static public/sitemap.xml removed");
 ok(!existsSync(resolve(root, "public/robots.txt")), "Duplicate static public/robots.txt removed");
+ok(urls.includes("https://aurlabs.online/aur-notes"), "Product canonical URL /<slug> in sitemap.xml");
+ok(!urls.some((u) => /\/products\/[^/]+$/.test(u)), "No redirecting /products/<slug> URLs in sitemap.xml");
+ok(!urls.some((u) => /^https:\/\/aurlabs\.online\/[^/]+\/(privacy|terms|support)$/.test(u)), "No per-product legal subpages diluting sitemap.xml");
 
 // 9. Verify publishedAt in Article JSON-LD & both feeds, and NO invented hours for older articles
 const liveContent = await readContent(false);

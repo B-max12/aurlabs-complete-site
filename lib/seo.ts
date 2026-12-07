@@ -112,7 +112,7 @@ export function generateProductJsonLd(product: Product) {
     name: product.name,
     alternateName: product.tagline,
     description: productDescription(product),
-    url: `${baseUrl}/products/${product.slug}`,
+    url: `${baseUrl}/${product.slug}`,
     applicationCategory:
       product.category === "app"
         ? "MobileApplication"
@@ -200,7 +200,7 @@ export function generateBreadcrumbJsonLd(product: Product) {
         "@type": "ListItem",
         position: 3,
         name: product.name,
-        item: `${SITE}/products/${product.slug}`,
+        item: `${SITE}/${product.slug}`,
       },
     ],
   };
