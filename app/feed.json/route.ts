@@ -39,7 +39,7 @@ export async function GET() {
     });
 
   const productItems = content.products
-    .filter((p) => p.published && p.status === "released")
+    .filter((p) => p.published && !p.communityCreator && p.status === "released")
     .map((p) => ({
       id: `${siteUrl}/${p.slug}`,
       url: `${siteUrl}/${p.slug}`,

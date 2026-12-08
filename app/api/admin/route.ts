@@ -39,6 +39,7 @@ const refreshSite = (extraPaths: string[] = []) => {
     revalidatePath("/research");
     revalidatePath("/columns");
     revalidatePath("/products");
+    revalidatePath("/discovery");
     for (const p of extraPaths) {
       if (p) revalidatePath(p);
     }
@@ -465,6 +466,7 @@ export async function POST(req: Request) {
       if (d.slug) {
         if (b.kind === "products") {
           extraPaths.push("/" + d.slug, "/products/" + d.slug);
+          extraPaths.push("/discovery/" + d.slug);
         } else if (isEditorialKind(b.kind)) {
           extraPaths.push(`/${b.kind}/${d.slug}`);
           if (prevData?.slug && prevData.slug !== d.slug) {

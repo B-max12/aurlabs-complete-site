@@ -20,6 +20,7 @@ import {
 } from "@/lib/seo";
 import { ProductTemplate } from "@/app/product-templates";
 import Site from "../site";
+import { isDiscoveryProduct, productPath } from "@/lib/discovery";
 
 export const revalidate = 60;
 
@@ -27,6 +28,7 @@ type Props = { params: Promise<{ slug?: string[] }> };
 
 const sectionTitles: Record<string, string> = {
   products: "The collection",
+  discovery: "Discovery",
   about: "Our story",
   journal: "Inside the lab",
   research: "Research & explorations",
@@ -40,6 +42,7 @@ const sectionTitles: Record<string, string> = {
 };
 
 const sectionDescriptions: Record<string, string> = {
+  discovery: "Find useful open-source projects from independent creators, with official downloads and links to the original GitHub repositories.",
   products:
     "Free software, apps and command-line tools from Aur Labs, an independent non-profit lab. Browse what we are building and download released tools.",
   about:
@@ -75,16 +78,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const productSlug =
     segments.length === 1
       ? segments[0]
-      : segments.length === 2 && segments[0] === "products"
+      : segments.length === 2 && (segments[0] === "products" || segments[0] === "discovery")
         ? segments[1]
         : null;
 
   if (productSlug) {
-    const product = content.products.find((p) => p.slug === productSlug && p.published);
+    const product = content.products.find((p) => p.slug === productSlug && p.published && isDiscoveryProduct(p) === (segments[0] === "discovery"));
     if (product) {
       const title = productTitle(product);
       const description = clip(productDescription(product), 155);
-      const canonicalUrl = `${SITE}/${product.slug}`;
+      const canonicalUrl = `${SITE}${productPath(product)}`;
       const images =
         product.screenshots.length > 0
           ? product.screenshots.map((s, idx) => ({
@@ -99,7 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 url: `${SITE}/og-aur-labs.jpg`,
                 width: 1200,
                 height: 630,
-                alt: `${product.name} by Aur Labs`,
+                alt: `${product.name} by ${product.communityCreator || "Aur Labs"}`,
               },
             ];
       return {
@@ -241,6 +244,7 @@ function slimProduct(p: Product, keepFull: boolean): Product {
     : [];
   return {
     id: p.id,
+    communityCreator: p.communityCreator,
     slug: p.slug,
     name: p.name,
     tagline: p.tagline,
@@ -313,12 +317,15 @@ export default async function Page({ params }: Props) {
   const productSlug =
     segments.length === 1
       ? segments[0]
-      : segments.length === 2 && segments[0] === "products"
+      : segments.length === 2 && (segments[0] === "products" || segments[0] === "discovery")
         ? segments[1]
         : null;
 
   if (productSlug) {
-    const product = content.products.find((p) => p.slug === productSlug && p.published);
+    const product = content.products.find((p) => p.slug === productSlug && p.published && isDiscoveryProduct(p) === (segments[0] === "discovery"));
+    if (product && isDiscoveryProduct(product)) {
+      return <Site content={slimContentForRoute(content, segments, product.slug)} path={productPath(product)} storageError={storageError}/>;
+    }
     if (product) {
       const faqJsonLd = generateFaqJsonLd(product);
       const howToJsonLd = generateHowToJsonLd(product);
@@ -354,6 +361,7 @@ export default async function Page({ params }: Props) {
 
   const allowed = [
     "products",
+    "discovery",
     "about",
     "journal",
     "research",
@@ -392,15 +400,15 @@ export default async function Page({ params }: Props) {
   let pageLd: unknown = null;
   if (segments.length === 0) {
     pageLd = organizationJsonLd(content.settings);
-  } else if (segments[0] === "products" && !segments[1]) {
+  } else if ((segments[0] === "products" || segments[0] === "discovery") && !segments[1]) {
     pageLd = generateCollectionJsonLd(
-      "Aur Labs Products",
-      "/products",
+      segments[0] === "discovery" ? "Aur Labs Discovery" : "Aur Labs Products",
+      "/" + segments[0],
       content.products
-        .filter((p) => p.published)
+        .filter((p) => p.published && isDiscoveryProduct(p) === (segments[0] === "discovery"))
         .map((p) => ({
           name: p.name,
-          url: `${SITE}/${p.slug}`,
+          url: `${SITE}${productPath(p)}`,
           description: p.tagline,
         }))
     );

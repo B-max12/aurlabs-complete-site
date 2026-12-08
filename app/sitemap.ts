@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { defaultContent } from "@/lib/content";
 import { readContent } from "@/lib/server";
+import { productPath } from "@/lib/discovery";
 import { SITE } from "@/lib/seo";
 
 export const runtime = "nodejs";
@@ -10,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     "",
     "/products",
+    "/discovery",
     "/about",
     "/journal",
     "/research",
@@ -38,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // robots.txt and product page links for OAuth/store verification, but are omitted from
     // sitemap.xml so boilerplate legal subpages don't dilute crawl budget.
     items.push({
-      url: `${SITE}/${p.slug}`,
+      url: SITE + productPath(p),
       ...(lastModified ? { lastModified } : {}),
       changeFrequency: "weekly",
       priority: 0.9,

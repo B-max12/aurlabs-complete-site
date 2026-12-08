@@ -2,7 +2,7 @@ import { json, parseBody, sameOrigin, clientIp, rateLimit } from "@/lib/server";
 import { search, logUnanswered, suggestions, type Hit } from "@/lib/kb";
 
 export const runtime = "nodejs";
-const RESERVED_PATHS = new Set(["products", "about", "journal", "research", "join", "support", "contact", "privacy", "terms", "admin"]);
+const RESERVED_PATHS = new Set(["products", "discovery", "about", "journal", "research", "join", "support", "contact", "privacy", "terms", "admin"]);
 const productFrom = (path: string) => {
   const legacy = /^\/products\/([a-z0-9-]{1,80})/.exec(path || "");
   if (legacy) return legacy[1];

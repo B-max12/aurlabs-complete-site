@@ -1651,6 +1651,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                     {section === "products" ? (
                       <>
                         <Input label="Product name" value={editor.name} onChange={(v) => edit("name", v)} required />
+                        <Input label="Discovery: original creator" value={editor.communityCreator || ""} onChange={(v) => edit("communityCreator", v)} hint="For another creator’s open-source project, enter their name, the original GitHub repo, and official download links. Leave blank for Aur Labs products." />
                         <Input
                           label="URL slug"
                           value={editor.slug}
@@ -2199,7 +2200,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                               )}
                             </span>
                             <div>
-                              <b>{item.name || item.title}</b>
+                              <b>{item.name || item.title}{item.communityCreator ? " · Discovery" : ""}</b>
                               <p>{item.tagline || item.role || item.summary}</p>
                             </div>
                             <span className={"admin-badge " + (item.published ? "published" : "")}>
@@ -2208,7 +2209,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                             {item.published && section !== "team" && (
                               <a
                                 className="button light small-button"
-                                href={section === "products" ? "/" + item.slug : "/" + section + "/" + item.slug}
+                                href={section === "products" ? (item.communityCreator ? "/discovery/" : "/") + item.slug : "/" + section + "/" + item.slug}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >

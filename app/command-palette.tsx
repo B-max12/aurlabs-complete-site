@@ -19,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { productPath } from "@/lib/discovery";
 import { cleanDisplayText, statusLabel, type SiteContent } from "@/lib/content";
 
 type PaletteItem = {
@@ -88,7 +89,7 @@ export function CommandPalette({ content }: { content: SiteContent }) {
       title: p.name,
       subtitle: cleanDisplayText(p.tagline),
       badge: statusLabel(p.status),
-      href: "/" + p.slug,
+      href: productPath(p),
       keywords: [p.name, p.tagline, p.category, ...p.platforms, p.keyword || ""].join(" ").toLowerCase(),
       icon: p.category === "app" ? "mobile" : p.category === "cli" ? "cli" : "desktop",
     }));
@@ -140,6 +141,15 @@ export function CommandPalette({ content }: { content: SiteContent }) {
         subtitle: "Browse desktop, mobile, and CLI tools by platform",
         href: "/products",
         keywords: "products tools software apps cli download catalogue",
+        icon: "page",
+      },
+      {
+        id: "page-discovery",
+        group: "Pages & Actions",
+        title: "Discovery",
+        subtitle: "Open-source tools from other creators",
+        href: "/discovery",
+        keywords: "discovery community open source GitHub",
         icon: "page",
       },
       {

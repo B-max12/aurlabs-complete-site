@@ -24,7 +24,7 @@ async function findPublishedProduct(slug: string): Promise<Product | undefined> 
   } catch {
     // Fallback to defaultContent when storage is unavailable
   }
-  return content.products.find((p) => p.slug === slug && p.published);
+  return content.products.find((p) => p.slug === slug && p.published && !p.communityCreator);
 }
 
 export async function generateProductLegalMetadata(
