@@ -432,10 +432,10 @@ function ProductOverviewAndDownloads({
           <div className="pl-about-inner prose">
             <h2>How Dear Diary Works</h2>
             <p>
-              <strong>Dear Diary</strong> is a secure, private digital journaling application. It
-              allows users to write daily entries, track their mood, and reflect on their thoughts.
-              We use Google Sign-In to securely authenticate users and save your private diary
-              entries to your account.
+              <strong>Dear Diary</strong> stores your journal on your device by default. You can
+              write and read entries without an app account. If you choose to connect Google Drive,
+              Dear Diary uses it only to create or restore journal backup snapshots, not to sign you
+              in to Dear Diary.
             </p>
             <p>
               Read our{" "}
@@ -619,10 +619,13 @@ function ProductOverviewAndDownloads({
             <Shield size={20} />
             <h3>Privacy</h3>
             <p>
-              We do not add third-party analytics or ad trackers. Read how information is handled
-              across Aur Labs tools and website.
+              {product.slug === "dear-diary"
+                ? "Read how Dear Diary stores journal entries and uses optional Google Drive backups."
+                : "We do not add third-party analytics or ad trackers. Read how information is handled across Aur Labs tools and website."}
             </p>
-            <Link href="/privacy">Read our Privacy Policy →</Link>
+            <Link href={product.slug === "dear-diary" ? "/dear-diary/privacy" : "/privacy"}>
+              Read our Privacy Policy →
+            </Link>
           </div>
           <div>
             <FileText size={20} />
@@ -750,11 +753,11 @@ export function MobileAppTemplate({
           <p className="pl-tagline">{cleanDisplayText(product.tagline)}</p>
           {product.slug === "dear-diary" && (
             <p className="pl-description" style={{ fontWeight: 500 }}>
-              Dear Diary is a secure, private digital journaling application. It allows users to
-              write daily entries, track their mood, and reflect on their thoughts. We use Google
-              Sign-In to securely authenticate users and save your private diary entries to your
-              account. No sign-in is needed to read this page or our{" "}
-              <Link href="/dear-diary/privacy">Privacy Policy</Link>.
+              Dear Diary is a private, offline-first Android journal for writing entries, tracking
+              moods, and keeping photos and voice notes. Your journal stays on your device by default,
+              and no account is required. Connecting Google is optional and is used to create or
+              restore backup snapshots in your Google Drive, not to sign in to Dear Diary. Read our{" "}
+              <Link href="/dear-diary/privacy">Privacy Policy</Link> for details.
             </p>
           )}
           <p className="pl-description">{cleanDisplayText(product.description.split("\n\n")[0])}</p>
