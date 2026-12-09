@@ -85,7 +85,7 @@ export const organizationJsonLd = (settings?: Partial<Settings>) => {
         "@id": SITE + "/#org",
         name,
         url: SITE,
-        logo: SITE + "/favicon.svg",
+        logo: SITE + "/logo-512.png",
         description: "An independent, non-profit software lab building useful free tools for people everywhere.",
         email,
         contactPoint: {
@@ -137,7 +137,7 @@ export function generateProductJsonLd(product: Product) {
       "@type": "Organization",
       name: "Aur Labs",
       url: baseUrl,
-      logo: `${baseUrl}/assets/aur-sculpture.png`,
+      logo: `${baseUrl}/logo-512.png`,
     },
     ...(product.license ? { license: product.license } : {}),
     ...(product.screenshots.length > 0
@@ -253,7 +253,7 @@ export function generateArticleJsonLd(article: Article, section: EditorialKind) 
           "@type": "Organization",
           name: "Aur Labs",
           url: SITE,
-          logo: `${SITE}/assets/aur-sculpture.png`,
+          logo: `${SITE}/logo-512.png`,
         },
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         image,

@@ -4,12 +4,32 @@ import {useRef,type CSSProperties} from "react";
 import {ArrowUpRight,Check,Command,Layers,Search,Terminal,Plus,ChevronRight} from "lucide-react";
 import type {Product} from "@/lib/content";
 
-export function Mark({small=false}:{small?:boolean}){return <span className={small?"brand-mark small":"brand-mark"} aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 29 18 9h6L34 29h-8l-2-5h-9l-2 5zm10-11h4l-2-5z" fill="currentColor"/></svg></span>}
+export function Mark({small=false}:{small?:boolean}){
+ const ref=useRef<HTMLSpanElement>(null);
+ const move=(e:React.PointerEvent<HTMLSpanElement>)=>{
+  if(e.pointerType!=="mouse"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  const nx=(e.clientX-r.left)/r.width-0.5;
+  const ny=(e.clientY-r.top)/r.height-0.5;
+  ref.current?.style.setProperty("--rx",(-ny*26).toFixed(2)+"deg");
+  ref.current?.style.setProperty("--ry",(nx*26).toFixed(2)+"deg");
+  ref.current?.style.setProperty("--sx",(-nx*8).toFixed(2)+"px");
+  ref.current?.style.setProperty("--sy",(-ny*8+5).toFixed(2)+"px");
+ };
+ const leave=()=>{
+  ref.current?.style.setProperty("--rx","0deg");
+  ref.current?.style.setProperty("--ry","0deg");
+  ref.current?.style.setProperty("--sx","0px");
+  ref.current?.style.setProperty("--sy","5px");
+ };
+ const size=small?30:38;
+ return <span ref={ref} className={small?"brand-mark brand-mark-3d small":"brand-mark brand-mark-3d"} aria-hidden="true" onPointerMove={move} onPointerLeave={leave}><img src="/assets/aur-logo-3d.webp" width={size} height={size} alt="" decoding="async"/><span className="brand-mark-shadow"/></span>;
+}
 export function Star({className=""}:{className?:string}){void className;return null;}
 export function HeroSculpture(){
  const box=useRef<HTMLDivElement>(null);
  const move=(e:React.PointerEvent<HTMLDivElement>)=>{if(e.pointerType!=="mouse"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=e.currentTarget.getBoundingClientRect();box.current?.style.setProperty("--rx",((e.clientY-r.top)/r.height*10-5)+"deg");box.current?.style.setProperty("--ry",((e.clientX-r.left)/r.width*14-7)+"deg");};
- return <div className="hero-art" onPointerMove={move} onPointerLeave={()=>{box.current?.style.setProperty("--rx","0deg");box.current?.style.setProperty("--ry","0deg");}}><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div ref={box} className="sculpture-tilt"><img src="/assets/aur-sculpture.webp" width="1254" height="1254" alt="A sculptural chrome A embracing an orange sphere" fetchPriority="high"/></div><span className="float-label label-open"><span className="green-dot"/> Open possibilities</span><span className="float-label label-made"><Star/> Made for humans</span><span className="art-coordinates">25.0° N · IDEAS WITHOUT BORDERS</span></div>
+ return <div className="hero-art" onPointerMove={move} onPointerLeave={()=>{box.current?.style.setProperty("--rx","0deg");box.current?.style.setProperty("--ry","0deg");}}><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div ref={box} className="sculpture-tilt"><img src="/assets/aur-logo-3d-lg.webp" width="512" height="512" alt="A sculptural 3D chrome A embracing an amber sphere" fetchPriority="high"/></div><span className="float-label label-open"><span className="green-dot"/> Open possibilities</span><span className="float-label label-made"><Star/> Made for humans</span><span className="art-coordinates">25.0° N · IDEAS WITHOUT BORDERS</span></div>
 }
 export function ProductVisual({product,large=false,priority=false}:{product:Product;large?:boolean;priority?:boolean}){
  const p=product;

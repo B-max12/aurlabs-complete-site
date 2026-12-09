@@ -52,11 +52,45 @@ html[data-theme="dark"] :is(.admin-app, .admin-gate) {
 :is(.admin-app, .admin-gate) .muted,
 :is(.admin-app, .admin-gate) .tiny { color: var(--st-muted); }
 
-:is(.admin-app, .admin-gate) .brand-mark {
-  background: linear-gradient(135deg, #8d6613 0%, #2e2207 100%);
-  color: #ede8e4;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+:is(.admin-app, .admin-gate) .brand-mark,
+:is(.admin-app, .admin-gate) .brand-mark.brand-mark-3d {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  perspective: 260px;
+}
+:is(.admin-app, .admin-gate) .brand-mark-3d > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+  filter:
+    drop-shadow(0 4px 7px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 10px rgba(212, 134, 42, 0.28));
+}
+:is(.admin-app, .admin-gate) .brand-mark-3d:hover > img {
+  transform: perspective(260px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(5px) scale(1.08);
+}
+:is(.admin-app, .admin-gate) .brand-mark-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 66%;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 75%);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 /* Buttons */

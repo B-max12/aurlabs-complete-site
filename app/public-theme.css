@@ -43,13 +43,112 @@ html[data-theme="dark"] .public-site {
 .public-site p { color: var(--muted); }
 .public-site a:hover { color: var(--ink); }
 
-/* Brand mark */
-.public-site .brand-mark {
-  background: linear-gradient(135deg, #a67817 0%, #8d6613 55%, #5c420b 100%);
-  color: #ede8e4;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 11px;
-  box-shadow: 0 6px 16px -3px rgba(141, 102, 19, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+/* Floating 3D Brand Mark (renders directly on the page surface with no flat box) */
+@keyframes aur-mark-float {
+  0%, 100% {
+    transform: perspective(260px) translateY(0px) rotateY(-4deg) rotateX(2deg);
+  }
+  50% {
+    transform: perspective(260px) translateY(-2px) rotateY(4deg) rotateX(-2deg);
+  }
+}
+@keyframes aur-mark-shadow-pulse {
+  0%, 100% {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translateX(-50%) scaleX(0.86);
+    opacity: 0.26;
+  }
+}
+.public-site .brand-mark,
+.public-site .brand-mark.brand-mark-3d {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  perspective: 280px;
+  transform-style: preserve-3d;
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 0px;
+  --sy: 5px;
+}
+.public-site .brand-mark.small {
+  width: 30px;
+  height: 30px;
+}
+.public-site .brand-mark-3d > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+  animation: aur-mark-float 5.4s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+  filter:
+    drop-shadow(var(--sx) var(--sy) 4px rgba(25, 19, 6, 0.32))
+    drop-shadow(0 8px 14px rgba(141, 102, 19, 0.22));
+}
+html[data-theme="dark"] .public-site .brand-mark-3d > img {
+  filter:
+    drop-shadow(var(--sx) var(--sy) 6px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 11px rgba(226, 134, 42, 0.34));
+}
+.public-site .brand:hover .brand-mark-3d > img,
+.public-site .brand-mark-3d:hover > img {
+  animation: none;
+  transform: perspective(260px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(6px) translateY(-1.5px) scale(1.09);
+  filter:
+    drop-shadow(var(--sx) calc(var(--sy) + 2px) 6px rgba(25, 19, 6, 0.38))
+    drop-shadow(0 10px 18px rgba(185, 106, 22, 0.34));
+}
+html[data-theme="dark"] .public-site .brand:hover .brand-mark-3d > img,
+html[data-theme="dark"] .public-site .brand-mark-3d:hover > img {
+  filter:
+    drop-shadow(var(--sx) calc(var(--sy) + 3px) 9px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 16px rgba(235, 136, 36, 0.48));
+}
+.public-site .brand-mark-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 68%;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(25, 19, 6, 0.34) 0%, rgba(25, 19, 6, 0) 72%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: aur-mark-shadow-pulse 5.4s ease-in-out infinite;
+}
+html[data-theme="dark"] .public-site .brand-mark-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 75%);
+}
+.public-site .avatar-mark {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .brand-mark-3d > img,
+  .public-site .brand-mark-shadow {
+    animation: none !important;
+  }
 }
 
 /* Polymorphic & Stylish Floating Capsule Navigation Bar */
@@ -407,9 +506,10 @@ html[data-theme="dark"] .public-site .site-header nav a:hover:not(.active) {
     font-size: 16px;
     gap: 6px;
   }
-  .public-site .brand-mark {
-    width: 28px;
-    height: 28px;
+  .public-site .brand-mark,
+  .public-site .brand-mark.brand-mark-3d {
+    width: 32px;
+    height: 32px;
   }
   .public-site .header-support,
   .public-site .cmd-trigger-btn,
