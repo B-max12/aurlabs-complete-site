@@ -110,7 +110,7 @@ globalThis.__aurTestSql = (strings, ...vals) => {
   return sqlite.prepare(query).all(...vals);
 };
 
-const { defaultContent } = await import("../lib/content.ts");
+const { defaultContent, cleanRepoUrl } = await import("../lib/content.ts");
 const {
   validateSocialUrl,
   getSocialLinks,
@@ -425,5 +425,13 @@ ok(themeCss.includes("flex-wrap: wrap"), "Social lists wrap cleanly without mobi
 const layoutSrc = readFileSync(resolve(root, "app/layout.tsx"), "utf8");
 ok(layoutSrc.includes("tracker.metricool.com/resources/be.js"), "Existing Metricool analytics integration preserved");
 ok(!layoutSrc.includes("connect.facebook.net") && !layoutSrc.includes("platform.twitter.com"), "No third-party social SDKs added");
+
+// 11. Site-wide polish: cleanRepoUrl, WebSite SearchAction & inLanguage JSON-LD
+eq(cleanRepoUrl("https://github.com/B-max12/dear_diary.git"), "https://github.com/B-max12/dear_diary", "cleanRepoUrl strips trailing .git");
+eq(cleanRepoUrl("https://github.com/B-max12/Cleora"), "https://github.com/B-max12/Cleora", "cleanRepoUrl preserves clean URL");
+const webSiteNode = defaultOrgLd["@graph"].find((n) => n["@type"] === "WebSite");
+eq(webSiteNode.inLanguage, "en", "WebSite JSON-LD declares inLanguage");
+eq(webSiteNode.potentialAction?.["@type"], "SearchAction", "WebSite JSON-LD declares SearchAction");
+eq(webSiteNode.potentialAction?.target?.urlTemplate, "https://aurlabs.online/products?q={search_term_string}", "SearchAction targets /products?q=...");
 
 console.log(`All ${checks} social media integration checks passed.`);

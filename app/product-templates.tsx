@@ -14,6 +14,7 @@ import {
   Plus,
   Share2,
   Shield,
+  ShieldCheck,
   Smartphone,
   Terminal,
   X,
@@ -23,6 +24,7 @@ import {
   statusLabel,
   categoryLabel,
   cleanDisplayText,
+  cleanRepoUrl,
   type Product,
   type Release,
   type SiteContent,
@@ -306,9 +308,9 @@ function PrimaryCtaBlock({
           <Link href={contactHref} className="button orange">
             {product.status === "released" ? "Ask about a download" : "Share your feedback"}
           </Link>
-          {product.repository && (
+          {cleanRepoUrl(product.repository) && (
             <a
-              href={product.repository}
+              href={cleanRepoUrl(product.repository)}
               target="_blank"
               rel="noopener noreferrer"
               className="button light"
@@ -347,9 +349,9 @@ function PrimaryCtaBlock({
             See available downloads
           </a>
         )}
-        {product.repository && (
+        {cleanRepoUrl(product.repository) && (
           <a
-            href={product.repository}
+            href={cleanRepoUrl(product.repository)}
             target="_blank"
             rel="noopener noreferrer"
             className="button light"
@@ -359,6 +361,13 @@ function PrimaryCtaBlock({
           </a>
         )}
         {githubRepo && <GitHubStarButton repo={githubRepo} />}
+      </div>
+      <div className="pl-trust-strip" aria-label="Release verification highlights">
+        <span><ShieldCheck size={14} aria-hidden="true" /> Free &amp; ad-free</span>
+        {product.license && <span>{product.license}</span>}
+        {product.releases.some((r) => !!r.checksum) && (
+          <a href="#downloads">SHA-256 verified</a>
+        )}
       </div>
       {idx >= 0 ? (
         <p className="download-meta">

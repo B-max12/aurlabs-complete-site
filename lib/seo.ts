@@ -1,4 +1,4 @@
-import type { Product, Article, EditorialKind, Settings } from "./content";
+import { cleanRepoUrl, type Product, type Article, type EditorialKind, type Settings } from "./content";
 import { getOrganizationSameAs } from "./social";
 
 export const SITE = "https://aurlabs.online";
@@ -56,7 +56,7 @@ export function productJsonLd(p: Product) {
       ...(p.license ? { license: p.license } : {}),
       ...(p.status === "released" ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } } : {}),
       ...(release ? { softwareVersion: release.version, downloadUrl: release.url } : {}),
-      ...(p.repository ? { codeRepository: p.repository } : {}),
+      ...(cleanRepoUrl(p.repository) ? { codeRepository: cleanRepoUrl(p.repository) } : {}),
       publisher: { "@type": "Organization", name: "Aur Labs", url: SITE },
     },
     {
@@ -96,7 +96,22 @@ export const organizationJsonLd = (settings?: Partial<Settings>) => {
         },
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
-      { "@type": "WebSite", "@id": SITE + "/#site", name, url: SITE, publisher: { "@id": SITE + "/#org" } },
+      {
+        "@type": "WebSite",
+        "@id": SITE + "/#site",
+        name,
+        url: SITE,
+        inLanguage: "en",
+        publisher: { "@id": SITE + "/#org" },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE}/products?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
     ],
   };
 };
@@ -150,7 +165,7 @@ export function generateProductJsonLd(product: Product) {
           downloadUrl: release.url,
         }
       : {}),
-    ...(product.repository ? { codeRepository: product.repository } : {}),
+    ...(cleanRepoUrl(product.repository) ? { codeRepository: cleanRepoUrl(product.repository) } : {}),
     featureList: product.features.join(", "),
     keywords: product.keyword || product.name,
     inLanguage: "en",

@@ -42,6 +42,11 @@ export const defaultContent: SiteContent = {
 
 export const categoryLabel = (c: string) => c === "software" ? "Desktop software" : c === "app" ? "Mobile app" : "Command line";
 export const statusLabel = (s: string) => s === "released" ? "Available now" : s === "development" ? "In development" : "Concept preview";
+export function cleanRepoUrl(url?: string): string {
+  const trimmed = (url || "").trim();
+  if (!trimmed) return "";
+  return trimmed.replace(/\.git(?:\/)?$/i, "");
+}
 export function cleanDisplayText(s?: string): string {
   if (!s) return "";
   return s

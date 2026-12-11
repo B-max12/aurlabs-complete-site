@@ -1,7 +1,4 @@
-# Aur Labs is a Next.js / TypeScript project managed with pnpm.
-# Use its native lint and type-check tools rather than Deno linting
-# the entire repository (including generated Workers files).
-name: Code quality
+name: CI
 
 on:
   push:
@@ -13,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,12 +18,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "22"
       - name: Enable Corepack
         run: corepack enable
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Lint source code with ESLint
-        run: pnpm lint
       - name: Type-check
         run: pnpm exec tsc --noEmit
+      - name: Lint
+        run: pnpm lint
+      - name: Run test suites
+        run: |
+          node tests/social-media-integration.mjs
+          node tests/security-and-features.mjs
+          node tests/editorial-columns-and-draft-service.mjs
+          node tests/discovery.mjs
+      - name: Production build
+        run: pnpm build

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { defaultContent, type Product } from "@/lib/content";
-import { readContent } from "@/lib/server";
+import { getPublicContent } from "@/lib/server";
 import { SITE, clip } from "@/lib/seo";
 
 export type LegalKind = "privacy" | "terms" | "support";
@@ -20,7 +20,7 @@ const LEGAL_META: Record<
 async function findPublishedProduct(slug: string): Promise<Product | undefined> {
   let content = defaultContent;
   try {
-    content = await readContent();
+    content = await getPublicContent();
   } catch {
     // Fallback to defaultContent when storage is unavailable
   }

@@ -16,7 +16,7 @@ const faq=[
  {q:'Talk to the team',a:'Send an idea, problem, or question through Contact. A reference appears only after your message is saved successfully.',href:'/contact'},
 ];
 export default function Auri({guides={},admin=false}:{guides?:Record<string,string>;admin?:boolean}){
- const [open,setOpen]=useState(false),[hidden,setHidden]=useState(false),[enabled,setEnabled]=useState(true),[motion,setMotion]=useState(true),[welcome,setWelcome]=useState(false),[query,setQuery]=useState('');
+ const [open,setOpen]=useState(false),[hidden,setHidden]=useState(false),[autoCompact,setAutoCompact]=useState(false),[enabled,setEnabled]=useState(true),[motion,setMotion]=useState(true),[welcome,setWelcome]=useState(false),[query,setQuery]=useState('');
  const [help,setHelp]=useState<HelpEvent>({message:'I’m Auri. A little guidance, whenever you need it.'}),[target,setTarget]=useState<HTMLElement|null>(null),[anchor,setAnchor]=useState<Rect|null>(null),[slot,setSlot]=useState<HTMLElement|null>(null),[offset,setOffset]=useState({x:0,y:0});
  const dialog=useRef<HTMLDialogElement>(null),launcher=useRef<HTMLButtonElement>(null),drag=useRef<{x:number;y:number;ox:number;oy:number;moved:boolean}|null>(null),skipClick=useRef(false),overTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const clear=useCallback(()=>{setTarget(null);setSlot(null);setAnchor(null)},[]);
@@ -50,7 +50,8 @@ export default function Auri({guides={},admin=false}:{guides?:Record<string,stri
  },[target,help.message,clear]);
  useEffect(()=>{if(!open)return;dialog.current?.showModal();clear();setWelcome(false);return()=>dialog.current?.close()},[open,clear]);
  useEffect(()=>{const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){clear();setWelcome(false)}};window.addEventListener('keydown',escape);return()=>window.removeEventListener('keydown',escape)},[clear]);
- useEffect(()=>{const resize=()=>setOffset({x:0,y:0});window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize)},[]);
+ useEffect(()=>{const resize=()=>setOffset({x:0,y:0});const checkCompact=()=>{setAutoCompact(window.innerWidth<=1220||(window.innerWidth<=1380&&window.scrollY>380))};checkCompact();window.addEventListener('resize',resize);window.addEventListener('resize',checkCompact);window.addEventListener('scroll',checkCompact,{passive:true});return()=>{window.removeEventListener('resize',resize);window.removeEventListener('resize',checkCompact);window.removeEventListener('scroll',checkCompact)}},[]);
+ const compact=hidden||autoCompact;
  const close=()=>{setOpen(false);launcher.current?.focus()};
  const tuck=()=>{setHidden(true);setWelcome(false);storage.set('auri-hidden','yes');clear();close()};
  const hint=<div className={`auri-context ${help.mood==='error'?'has-error':''}`} data-auri-ui><AuriCharacter small mood={help.mood}/><div><span className="auri-context-label">{help.mood==='error'?'LET’S FIX THIS':'A LITTLE HELP FROM AURI'}</span><p role="status">{help.message}</p></div><button type="button" aria-label="Dismiss this hint" onClick={clear}><X size={13}/></button></div>;
@@ -59,8 +60,8 @@ export default function Auri({guides={},admin=false}:{guides?:Record<string,stri
   {!hidden&&!open&&slot&&createPortal(hint,slot)}
   <div className={"auri-dock "+(target&&(anchor||slot)?"context-active":"")} style={{transform:`translate(${offset.x}px,${offset.y}px)`}}>
    {!hidden&&welcome&&!target&&<div className="auri-welcome" role="status">{help.mood==='success'?<Check size={14}/>:<Sparkles size={14}/>}<span>{help.message}</span><button type="button" aria-label="Dismiss Auri welcome" onClick={dismissWelcome}><X size={12}/></button></div>}
-   <button type="button" ref={launcher} className={'auri-launcher '+(hidden?'minimal':'')} aria-label={hidden?'Restore Auri guide':'Open Auri guide'} aria-haspopup="dialog" onPointerDown={e=>{if(hidden)return;drag.current={x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y,moved:false};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;if(d.moved)setOffset({x:Math.max(-innerWidth+110,Math.min(0,d.ox+dx)),y:Math.max(-innerHeight+140,Math.min(0,d.oy+dy))})}} onPointerUp={()=>{skipClick.current=!!drag.current?.moved;drag.current=null}} onPointerCancel={()=>{drag.current=null;skipClick.current=false}} onClick={()=>{if(skipClick.current){skipClick.current=false;return;}setHidden(false);storage.set('auri-hidden','no');setOpen(true)}}>
-    {hidden?<HelpCircle size={21}/>:<><AuriCharacter mood={help.mood||'idle'} motion={motion}/><span>Ask Auri <ArrowUpRight size={11}/></span></>}
+   <button type="button" ref={launcher} className={'auri-launcher '+(compact?'minimal':'')} aria-label={compact?'Open Auri guide':'Open Auri guide'} aria-haspopup="dialog" onPointerDown={e=>{if(compact)return;drag.current={x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y,moved:false};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;if(d.moved)setOffset({x:Math.max(-innerWidth+110,Math.min(0,d.ox+dx)),y:Math.max(-innerHeight+140,Math.min(0,d.oy+dy))})}} onPointerUp={()=>{skipClick.current=!!drag.current?.moved;drag.current=null}} onPointerCancel={()=>{drag.current=null;skipClick.current=false}} onClick={()=>{if(skipClick.current){skipClick.current=false;return;}setHidden(false);storage.set('auri-hidden','no');setOpen(true)}}>
+    {compact?<HelpCircle size={21}/>:<><AuriCharacter mood={help.mood||'idle'} motion={motion}/><span>Ask Auri <ArrowUpRight size={11}/></span></>}
    </button>
   </div>
   {open&&<dialog className="auri-dialog" ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}} aria-labelledby="auri-title">

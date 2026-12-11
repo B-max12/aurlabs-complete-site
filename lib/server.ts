@@ -1,5 +1,9 @@
+import { cache } from "react";
+import * as nextCache from "next/cache";
 import { db } from "./db";
 import { defaultContent, type SiteContent, type ContentKind } from "./content";
+
+export const PUBLIC_CONTENT_TAG = "site-content";
 
 export function database(){return db;}
 export async function readContent(includeDrafts=false):Promise<SiteContent>{
@@ -40,6 +44,32 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
   data.journal.sort(sortEditorial);data.research.sort(sortEditorial);data.columns.sort(sortEditorial);
   return data;
 }
+const cachedPublicRead =
+  typeof (nextCache as { unstable_cache?: unknown }).unstable_cache === "function"
+    ? (nextCache as {
+        unstable_cache: <T extends (...args: never[]) => Promise<unknown>>(
+          fn: T,
+          keyParts?: string[],
+          options?: { revalidate?: number | false; tags?: string[] }
+        ) => T;
+      }).unstable_cache(async () => readContent(false), ["site-content-public"], {
+        revalidate: 60,
+        tags: [PUBLIC_CONTENT_TAG],
+      })
+    : async () => readContent(false);
+
+/**
+ * Per-request deduplicated (React.cache) and cross-request cached (60s ISR + on-demand tag
+ * invalidation) reader for public pages. Prevents duplicate DB scans between generateMetadata
+ * and Page rendering while staying immediately fresh after Studio saves.
+ */
+export const getPublicContent = cache(async (): Promise<SiteContent> => {
+  try {
+    return await cachedPublicRead();
+  } catch {
+    return await readContent(false);
+  }
+});
 export function json(data:unknown,status=200,headers:Record<string,string>={}){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers}});}
 export function sameOrigin(req:Request){const origin=req.headers.get("origin");return !!origin&&origin===new URL(req.url).origin;}
 export async function readBytes(req:Request,max:number){

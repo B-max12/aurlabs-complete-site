@@ -15,7 +15,9 @@ import {
   sha,
 } from "@/lib/server";
 import { sendTeamAdminInvite } from "@/lib/mail";
+import * as nextCache from "next/cache";
 import { revalidatePath } from "next/cache";
+import { PUBLIC_CONTENT_TAG } from "@/lib/server";
 import { productSchema, articleSchema, teamSchema, settingsSchema } from "@/lib/validation";
 import {
   createDraftService,
@@ -31,6 +33,8 @@ export const runtime = "nodejs";
 
 const refreshSite = (extraPaths: string[] = []) => {
   try {
+    const revTag = (nextCache as { revalidateTag?: (tag: string, profile: string) => void }).revalidateTag;
+    if (typeof revTag === "function") revTag(PUBLIC_CONTENT_TAG, "max");
     revalidatePath("/", "layout");
     revalidatePath("/sitemap.xml");
     revalidatePath("/feed.xml");

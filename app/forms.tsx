@@ -35,16 +35,20 @@ export function ContactForm({products,email}:{products:Product[];email:string}){
   const params=new URLSearchParams(window.location.search);
   const paramProduct=params.get("product")||"";
   const paramTopic=params.get("topic")||"";
+  const paramSubject=params.get("subject")||"";
   const ua=navigator.userAgent;
   const os=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Mac/i.test(ua)?"macOS":/Win/i.test(ua)?"Windows":/Linux/i.test(ua)?"Linux":"";
   const matchedProduct=paramProduct&&products.some(p=>p.name===paramProduct)?paramProduct:"";
   const validTopics=["A problem to solve","Product support","Partnership","Donation question","Something else"];
-  const matchedTopic=validTopics.includes(paramTopic)?paramTopic:"";
-  if(matchedProduct||matchedTopic||os){
+  const isDiscoverySuggest=paramTopic.toLowerCase()==="discovery";
+  const matchedTopic=isDiscoverySuggest?"Partnership":validTopics.includes(paramTopic)?paramTopic:"";
+  const prefillSubject=paramSubject.trim().slice(0,120)||(isDiscoverySuggest?"Discovery catalog suggestion":"");
+  if(matchedProduct||matchedTopic||prefillSubject||os){
    setValues(s=>({
     ...s,
     ...(matchedProduct&&!s.product?{product:matchedProduct}:{}),
     ...(matchedTopic&&!s.topic?{topic:matchedTopic}:{}),
+    ...(prefillSubject&&!s.subject?{subject:prefillSubject}:{}),
     ...(os&&!s.platform?{platform:os}:{}),
    }));
   }

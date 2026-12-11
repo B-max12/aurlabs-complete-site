@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { readContent } from "@/lib/server";
+import { getPublicContent } from "@/lib/server";
 import { defaultContent, type Article, type EditorialKind, type Product, type SiteContent } from "@/lib/content";
 import {
   SITE,
@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   let content = defaultContent;
   try {
-    content = await readContent();
+    content = await getPublicContent();
   } catch {
     // Fallback to defaultContent when storage is unavailable
   }
@@ -304,11 +304,11 @@ export default async function Page({ params }: Props) {
   let content = defaultContent;
   let storageError = false;
   try {
-    content = await readContent();
+    content = await getPublicContent();
   } catch {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     try {
-      content = await readContent();
+      content = await getPublicContent();
     } catch {
       storageError = true;
     }
