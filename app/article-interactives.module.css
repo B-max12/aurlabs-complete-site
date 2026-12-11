@@ -1,0 +1,22 @@
+.shell{margin:2rem 0;padding:clamp(1.125rem,4vw,2rem);border:1px solid var(--line);border-radius:1.25rem;background:#111a25;color:#f2f6fc;color-scheme:dark;overflow-wrap:break-word}
+.shell h2{margin:0;font-size:clamp(1.6rem,5vw,2.5rem);line-height:1.12;color:#f2f6fc;letter-spacing:-.04em}
+.kicker{display:flex;align-items:center;gap:.6rem;margin:0 0 .75rem;color:#ffd483;font-size:.72rem;font-weight:750;letter-spacing:.1em}
+.kicker span{width:.55rem;height:.55rem;border-radius:50%;background:#ffd483;flex:none}
+.intro,.note{color:#c3cfde;line-height:1.55}.intro{margin:.85rem 0 1.35rem}.note{margin:1rem 0 0;font-size:.875rem}
+.choices{border:0;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;min-inline-size:0}
+.choices legend{margin:0 0 .5rem;padding:0;font-weight:700}
+.choices label{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .7rem;border:1px solid #506177;border-radius:.6rem;cursor:pointer}
+.choices label:has(input:checked){background:#304253;border-color:#ffd483}
+.choices input,.slider{accent-color:#ffd483}
+.choices input:focus-visible,.slider:focus-visible,.sources a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
+.card{padding:.8rem;background:#1c2939;border-radius:.75rem;display:grid;gap:.2rem}
+.number{line-height:1;color:#ffd483;font-size:2.8rem}
+.card span,.scale,.feed li span{color:#c3cfde;font-size:.85rem}
+.sources{display:grid;gap:.4rem;margin-top:1rem}.sources a{color:#a7e5ff;text-decoration:underline;text-underline-offset:3px}
+.sliderLabel,.scale{display:flex;justify-content:space-between;gap:.5rem}.slider{width:100%;min-height:32px;margin:.5rem 0 0}
+.chart{display:grid;gap:.7rem;margin:1rem 0}.chart>div{display:grid;grid-template-columns:1fr auto;gap:.35rem .6rem}
+.track{grid-column:1/-1;height:.6rem;background:#304253;border-radius:1rem;overflow:hidden}
+.track span{display:block;height:100%;background:#ffd483;border-radius:1rem}.chart>div:nth-child(2) .track span{background:#7de2e1}
+.feedStatus{margin:.6rem 0;color:#c3cfde;font-size:.85rem}.feed{display:grid;margin:0;padding:0 0 0 1.35rem;gap:.4rem}
+.feed li{padding:.45rem .6rem;background:#1c2939;border-radius:.5rem}.feed li div{display:grid;gap:.15rem}.feed li b{color:#ffd483;font-size:.75rem}
