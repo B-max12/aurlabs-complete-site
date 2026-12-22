@@ -147,11 +147,36 @@ export function syncDearDiaryProduct(
 ): Product {
   if (product.slug !== "dear-diary") return product;
 
-  const matchingAndroid = product.releases.find(
-    (r) =>
-      r.platform === "Android" &&
-      r.version.replace(/^v/i, "") === manifest.versionName.replace(/^v/i, "")
+  const version = manifest.versionName.replace(/^v/i, "");
+  const currentAndroid = product.releases.filter(
+    (r) => r.platform === "Android" && r.version.replace(/^v/i, "") === version
   );
+  const prefix = `dear-diary-v${version}-android`;
+  const universalFile = `${prefix}-universal.apk`;
+  const variantFiles = new Set([
+    `${prefix}-arm64-v8a.apk`,
+    `${prefix}-armeabi-v7a.apk`,
+    `${prefix}-x86_64.apk`,
+    `${prefix}.aab`,
+  ]);
+  const downloadFile = (url: string) => {
+    try {
+      const target = new URL(url);
+      if (target.protocol !== "https:" || !TRUSTED_RELEASE_HOSTS.has(target.hostname)) return "";
+      return target.pathname.split("/").pop() || "";
+    } catch {
+      return "";
+    }
+  };
+  const matchingAndroid = currentAndroid.find(
+    (r) => r.url === manifest.apkUrl || downloadFile(r.url) === universalFile
+  );
+  const androidVariants = currentAndroid.filter((r) => {
+    // Publish the release's known secondary assets once each; the updater APK is
+    // always supplied by the manifest independently of any CMS row.
+    const file = downloadFile(r.url);
+    return variantFiles.delete(file);
+  });
   const nonAndroidReleases = product.releases.filter((r) => r.platform !== "Android");
   const platforms = product.platforms.includes("Android")
     ? product.platforms
@@ -165,6 +190,7 @@ export function syncDearDiaryProduct(
     releases: [
       buildDearDiaryAndroidRelease(manifest, matchingAndroid?.date || ""),
       ...nonAndroidReleases,
+      ...androidVariants,
     ],
   };
 }

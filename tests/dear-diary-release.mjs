@@ -118,6 +118,46 @@ assert.equal(synced.repository, "https://github.com/B-max12/dear_diary");
 const otherProduct = { ...staleDearDiary, id: "grabit", slug: "grabit", name: "Grabit" };
 assert.deepEqual(syncDearDiaryProduct(otherProduct), otherProduct);
 
+// Current-version Android variants must survive every normalization pass
+// (server, client and download route), without shifting existing link indexes.
+const cmsAndroid = (filename, version = `v${manifest.versionName}`) => ({
+  ...staleDearDiary.releases[0],
+  version,
+  url: `https://github.com/B-max12/dear_diary/releases/download/${version.startsWith("v") ? version : `v${version}`}/${filename}`,
+  checksum: "cms",
+  date: "2026-12-22",
+});
+const stem = `dear-diary-v${manifest.versionName}-android`;
+const secondaryFiles = [
+  `${stem}-arm64-v8a.apk`,
+  `${stem}-armeabi-v7a.apk`,
+  `${stem}-x86_64.apk`,
+  `${stem}.aab`,
+];
+const variants = secondaryFiles.map((file, i) =>
+  cmsAndroid(file, i === 0 ? manifest.versionName : `v${manifest.versionName}`)
+);
+const staleVariant = cmsAndroid("dear-diary-v5.0.0-android-arm64-v8a.apk", "v5.0.0");
+const wrongFile = cmsAndroid("dear-diary-v5.0.0-android-arm64-v8a.apk");
+const duplicateUniversal = cmsAndroid(`${stem}-universal.apk`);
+const duplicateVariant = { ...variants[0], url: `${variants[0].url}?download=1` };
+const populated = syncDearDiaryProduct({
+  ...staleDearDiary,
+  releases: [staleVariant, wrongFile, ...variants, duplicateUniversal, duplicateVariant, ...staleDearDiary.releases],
+});
+assert.deepEqual(populated.releases.map((r) => r.url), [
+  manifest.apkUrl,
+  staleDearDiary.releases[1].url,
+  ...variants.map((r) => r.url),
+]);
+assert.equal(populated.releases[0].checksum, manifest.sha256);
+assert.equal(populated.releases[0].date, duplicateUniversal.date);
+assert.deepEqual(syncDearDiaryProduct(populated), populated);
+const filterOnNextManifest = syncDearDiaryProduct(populated, {
+  ...manifest, versionName: "99.0.0",
+});
+assert.equal(filterOnNextManifest.releases.filter((r) => r.platform === "Android").length, 1);
+
 // Verify all 5 Dear Diary highlights and 6 visual sanctuaries are present
 assert.equal(DEAR_DIARY_HIGHLIGHTS.length, 5);
 const allHighlightText = JSON.stringify(DEAR_DIARY_HIGHLIGHTS);
