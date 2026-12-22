@@ -1,0 +1,32 @@
+# Aur Labs
+
+> Aur Labs is an independent, non-profit software lab building free, ad-free desktop, Android, and command-line software with verifiable SHA-256 downloads and no user accounts required.
+
+## Flagship Software
+- [Dear Diary](https://aurlabs.online/dear-diary): Offline-first private Android journal with 6 handcrafted visual themes, Gratitude Jar, BunBun Study Buddy, and optional encrypted Google Drive backups.
+- [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Machine-readable Android APK release manifest (version, download URL, SHA-256 checksum, signing certificate fingerprint, and minimum SDK).
+- [GrabIt](https://aurlabs.online/grabit): Free desktop download manager and media utility built for fast, dependable everyday file handling.
+- [Cleora](https://aurlabs.online/cleora): Free desktop utility from Aur Labs focused on clean local file workflows without telemetry or subscriptions.
+- [Mystique](https://aurlabs.online/mystique): Linux desktop theming and workspace studio designed for reproducible GNOME Wayland customization.
+- [All Aur Labs Products](https://aurlabs.online/products): Full catalogue of desktop, mobile, and CLI tools from Aur Labs with platform filters and SHA-256 verification.
+- [Discovery](https://aurlabs.online/discovery): Curated directory of useful open-source tools by independent creators with links to official GitHub repositories.
+
+## Editorial & Feeds
+- [Journal](https://aurlabs.online/journal): Engineering build logs, QA checklists, and practical notes from the Aur Labs team.
+- [Research](https://aurlabs.online/research): Evidence-led explorations on local AI serving, systems benchmarks, and software accessibility.
+- [Columns](https://aurlabs.online/columns): Clearly labeled signed opinion essays on open tools, digital craft, and independent technology.
+- [RSS Feed](https://aurlabs.online/feed.xml): Syndicated XML feed of published Journal, Research, and Columns entries.
+- [JSON Feed](https://aurlabs.online/feed.json): Structured JSON Feed of published Aur Labs editorial entries.
+
+## Key Facts
+- Organization: Aur Labs (independent, non-profit software lab)
+- Website: https://aurlabs.online/
+- GitHub Organization / Site Repo: https://github.com/B-max12/aurlabs-complete-site
+- Pricing & Privacy Model: Released Aur Labs tools are 100% free, ad-free, offline-first where possible, and published with SHA-256 verification checksums.
+
+## About & Contact
+- [About Aur Labs](https://aurlabs.online/about): Team story, mission principles (Autonomy, Utility, Reliability), and contributors.
+- [Contact](https://aurlabs.online/contact): Report a bug, suggest a tool, or reach the team directly at aur@aurlabs.online.
+- [Join Aur Labs](https://aurlabs.online/join): Volunteer engineering, design, research, and accessibility opportunities.
+- [Privacy Policy](https://aurlabs.online/privacy): Plain-language explanation of website data handling and privacy practices.
+- [Terms of Use](https://aurlabs.online/terms): Plain-language terms governing the Aur Labs website and software downloads.

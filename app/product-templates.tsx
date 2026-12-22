@@ -177,7 +177,7 @@ function DearDiaryHeroDownloadBlock({
         {githubRepo && <GitHubStarButton repo={githubRepo} />}
       </div>
 
-      <div className="dd-release-panel" aria-label="Latest Dear Diary Android release">
+      <section className="dd-release-panel" aria-label="Latest Dear Diary Android release">
         <div className="dd-release-meta">
           <span className="dd-version-badge">v{release.versionName}</span>
           <span className="dd-meta-chip">{sizeLabel}</span>
@@ -245,7 +245,7 @@ function DearDiaryHeroDownloadBlock({
             </p>
           </div>
         </details>
-      </div>
+      </section>
     </div>
   );
 }
@@ -317,7 +317,7 @@ function ProductPageShell({
       </a>
       <Header content={content} path={"/" + product.slug} />
       <main id="main">
-        <div className="section-wrap detail-breadcrumb">
+        <nav aria-label="Breadcrumb" className="section-wrap detail-breadcrumb">
           <Link href="/products">
             <ArrowLeft size={14} /> All products
           </Link>
@@ -343,7 +343,7 @@ function ProductPageShell({
               {shared ? "Link copied" : "Copy link"}
             </button>
           </div>
-        </div>
+        </nav>
         {children}
       </main>
       <Footer content={content} />
@@ -960,10 +960,11 @@ export function MobileAppTemplate({
           <p className="pl-tagline">{cleanDisplayText(activeProduct.tagline)}</p>
           {isDearDiary && (
             <p className="pl-description" style={{ fontWeight: 500 }}>
-              Dear Diary is a private, offline-first Android journal for writing entries, tracking
-              moods, and keeping photos and voice notes. Your journal stays on your device by default,
-              and no account is required. Connecting Google is optional and is used to create or
-              restore backup snapshots in your Google Drive, not to sign in to Dear Diary. Read our{" "}
+              6 handcrafted themes · 100% free forever · 0 ads · No account required. Dear Diary is
+              a private, offline-first Android journal for writing entries, tracking moods, and
+              keeping photos and voice notes on your device by default. Connecting Google is
+              optional and is used to create or restore backup snapshots in your Google Drive, not
+              to sign in to Dear Diary. Read our{" "}
               <Link href="/dear-diary/privacy">Privacy Policy</Link> for details.
             </p>
           )}

@@ -8,11 +8,9 @@ import {
   articleTitle,
   clip,
   generateArticleJsonLd,
-  generateBreadcrumbJsonLd,
   generateCollectionJsonLd,
-  generateFaqJsonLd,
-  generateHowToJsonLd,
-  generateProductJsonLd,
+  generateProductGraphJsonLd,
+  generateWebPageJsonLd,
   jsonLdScript,
   organizationJsonLd,
   productDescription,
@@ -24,44 +22,50 @@ import { isDiscoveryProduct, productPath } from "@/lib/discovery";
 
 export const revalidate = 60;
 
-type Props = { params: Promise<{ slug?: string[] }> };
+type Props = {
+  params: Promise<{ slug?: string[] }>;
+  searchParams?: Promise<{ page?: string }>;
+};
 
 const sectionTitles: Record<string, string> = {
-  products: "The collection",
-  discovery: "Discovery",
-  about: "Our story",
-  journal: "Inside the lab",
-  research: "Research & explorations",
-  columns: "Columns & opinion",
-  join: "Build with us",
-  support: "Support the mission",
-  contact: "Start a conversation",
-  privacy: "Privacy notice",
-  terms: "Terms of use",
-  admin: "Admin studio",
+  products: "Free Desktop, Android & CLI Software Collection — Aur Labs",
+  discovery: "Discovery — Curated Open-Source Community Tools | Aur Labs",
+  about: "About Aur Labs — Independent Non-Profit Software Lab",
+  journal: "Aur Labs Journal — Software Engineering Notes & Guides",
+  research: "Aur Labs Research — AI, Systems & Accessibility Studies",
+  columns: "Aur Labs Columns — Opinion on Software & Independent Tech",
+  join: "Join Aur Labs — Volunteer on Free Open-Source Software",
+  support: "Support Aur Labs — Help Keep Useful Software Free Forever",
+  contact: "Contact Aur Labs — Support, Feedback & Collaboration",
+  privacy: "Privacy Policy — How Aur Labs Protects Your Data",
+  terms: "Terms of Use — Aur Labs Website & Free Software",
+  admin: "Admin studio — Aur Labs",
 };
 
 const sectionDescriptions: Record<string, string> = {
-  discovery: "Find useful open-source projects from independent creators, with official downloads and links to the original GitHub repositories.",
+  discovery:
+    "Discover curated open-source projects from independent creators, complete with official downloads and direct links to original GitHub repositories.",
   products:
-    "Free software, apps and command-line tools from Aur Labs, an independent non-profit lab. Browse what we are building and download released tools.",
+    "Free desktop software, Android apps, and CLI tools built by Aur Labs. Browse available releases with SHA-256 checksums, zero ads, and no price tags.",
   about:
-    "Aur Labs is a small independent, non-profit team building useful free software. Read our story, values and how we work.",
+    "Aur Labs is an independent, non-profit software lab building free, privacy-first tools for everyday tasks. Meet the team and learn how we work.",
   journal:
-    "Notes from the lab: how Aur Labs designs and builds free software, and what we are learning along the way.",
+    "Engineering notes, QA checklists, and build logs from Aur Labs: how we design, test, and ship free software for desktop, Android, and Linux.",
   research:
-    "Questions and explorations behind Aur Labs tools: the research directions that shape what we build next.",
+    "Evidence-led explorations from Aur Labs on local AI systems, software accessibility, benchmarks, and human-centered computing.",
   columns:
-    "Opinion columns and perspectives from Aur Labs on accessible software, digital tools, and independent technology.",
+    "Signed opinion columns and perspectives from Aur Labs on accessible software, open tools, AI reliability, and independent technology.",
   join:
-    "Join Aur Labs as a volunteer. Bring your craft, curiosity or a problem worth solving to an independent non-profit software lab.",
+    "Volunteer with Aur Labs to build free, open-source desktop, mobile, and CLI software alongside an independent non-profit engineering team.",
   support:
-    "Support Aur Labs and help keep useful software free. Learn how donations keep the lab moving forward.",
+    "Support Aur Labs to help cover hosting, domains, and testing so useful, ad-free software stays free and accessible for everyone.",
   contact:
-    "Contact Aur Labs. Share a problem, a bug, a partnership idea or a question with our small team.",
-  privacy: "How Aur Labs handles your information, in plain language.",
-  terms: "The terms for using the Aur Labs website and software.",
-  admin: "Admin studio",
+    "Contact the Aur Labs team to report a bug, request product support, suggest an open-source tool, or share an everyday problem worth solving.",
+  privacy:
+    "Read how Aur Labs handles website forms, privacy-first analytics, and data retention in plain language, with zero ad trackers or data sales.",
+  terms:
+    "Read the plain-language terms governing the Aur Labs website, open-source downloads, volunteer applications, and optional donations.",
+  admin: "Admin studio for managing Aur Labs content.",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -131,13 +135,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  const canonicalPath = segments.length ? "/" + segments.join("/") : "";
-  const canonicalUrl = `${SITE}${canonicalPath || "/"}`;
+  const canonicalPath = segments.length ? "/" + segments.join("/") : "/";
+  const canonicalUrl = `${SITE}${canonicalPath}`;
 
-  let title = (sectionTitles[segments[0]] || "Good software. For everyone.") + " — Aur Labs";
+  let title =
+    sectionTitles[segments[0]] || "Aur Labs — Free Open-Source Desktop, Mobile & CLI Software";
   let description =
     sectionDescriptions[segments[0]] ||
-    "An independent, non-profit software lab building useful free tools for people everywhere. Explore our work, join the team, or share a problem worth solving.";
+    "An independent, non-profit software lab building free desktop, mobile, and CLI tools for everyone. Explore our apps, read the lab journal, or join us.";
   let image: string | undefined;
   let imageAlt: string | undefined;
   let type: "website" | "article" = "website";
@@ -157,8 +162,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime = article.publishedAt || article.date;
       authors = article.author ? [article.author] : undefined;
     }
-  } else if (segments[1] === undefined && segments[0] === "products") {
-    title = "The collection — Aur Labs";
   }
 
   const ogImages = image
@@ -288,7 +291,7 @@ function slimContentForRoute(
       ? (segments[0] as EditorialKind)
       : null;
   const activeArticleSlug = activeKind ? segments[1] : null;
-  const keepTeam = segments[0] === "about";
+  const keepTeam = segments[0] === "about" || !!activeArticleSlug;
 
   return {
     settings: content.settings,
@@ -300,8 +303,10 @@ function slimContentForRoute(
   };
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const { slug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const requestedPage = Math.max(1, Number.parseInt(resolvedSearch?.page || "1", 10) || 1);
   const segments = slug || [];
 
   let content = defaultContent;
@@ -330,31 +335,13 @@ export default async function Page({ params }: Props) {
       return <Site content={slimContentForRoute(content, segments, product.slug)} path={productPath(product)} storageError={storageError}/>;
     }
     if (product) {
-      const faqJsonLd = generateFaqJsonLd(product);
-      const howToJsonLd = generateHowToJsonLd(product);
       const slimmed = slimContentForRoute(content, segments, product.slug);
       const slimmedProduct = slimmed.products.find((p) => p.slug === product.slug) || product;
       return (
         <>
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={jsonLdScript(generateProductJsonLd(product))}
-          />
-          {faqJsonLd && (
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={jsonLdScript(faqJsonLd)}
-            />
-          )}
-          {howToJsonLd && (
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={jsonLdScript(howToJsonLd)}
-            />
-          )}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={jsonLdScript(generateBreadcrumbJsonLd(product))}
+            dangerouslySetInnerHTML={jsonLdScript(generateProductGraphJsonLd(product))}
           />
           <ProductTemplate product={slimmedProduct} content={slimmed} />
         </>
@@ -446,6 +433,21 @@ export default async function Page({ params }: Props) {
     if (article) {
       pageLd = generateArticleJsonLd(article, kind);
     }
+  } else if (
+    !segments[1] &&
+    ["about", "contact", "join", "support", "privacy", "terms"].includes(segments[0])
+  ) {
+    const seg = segments[0];
+    const pageType =
+      seg === "about" ? "AboutPage" : seg === "contact" ? "ContactPage" : "WebPage";
+    pageLd = generateWebPageJsonLd(
+      `/${seg}`,
+      sectionTitles[seg] || seg,
+      sectionDescriptions[seg] || "",
+      pageType,
+      content.settings,
+      seg === "about" ? content.team : []
+    );
   }
 
   const slimmed = slimContentForRoute(content, segments, null);
@@ -454,7 +456,12 @@ export default async function Page({ params }: Props) {
       {pageLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(pageLd)} />
       )}
-      <Site content={slimmed} path={"/" + segments.join("/")} storageError={storageError} />
+      <Site
+        content={slimmed}
+        path={"/" + segments.join("/")}
+        storageError={storageError}
+        initialPage={requestedPage}
+      />
     </>
   );
 }
