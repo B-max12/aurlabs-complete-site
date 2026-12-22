@@ -231,7 +231,10 @@ function slimProduct(p: Product, keepFull: boolean): Product {
     };
   }
   const latestRelease = p.releases.length
-    ? [...p.releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1).map((r) => ({
+    ? (p.slug === "dear-diary" && p.releases[0]?.platform === "Android"
+        ? p.releases.slice(0, 1)
+        : [...p.releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1)
+      ).map((r) => ({
         platform: r.platform,
         version: r.version,
         url: "",

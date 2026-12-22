@@ -1,0 +1,11 @@
+{
+  "packageId": "com.yourname.deardiary",
+  "versionName": "6.0.8",
+  "versionCode": 14,
+  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk",
+  "sha256": "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2",
+  "sizeBytes": 177929837,
+  "changelog": "6 handcrafted UI themes (Classic, Storybook, Typewriter, Ethereal Glass, Jade Serenity, My World), BunBun Study Buddy, enhanced Gratitude Jar animations, full lossless E2EE & Google Drive backup, and reliable background reminders.",
+  "signingCertSha256": "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635",
+  "minAndroidSdk": 26
+}

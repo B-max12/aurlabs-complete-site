@@ -33,5 +33,6 @@ jobs:
           node tests/security-and-features.mjs
           node tests/editorial-columns-and-draft-service.mjs
           node tests/discovery.mjs
+          node tests/dear-diary-release.mjs
       - name: Production build
         run: pnpm build

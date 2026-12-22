@@ -4,18 +4,24 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  Bell,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
+  ExternalLink,
   FileText,
+  Heart,
+  Lock,
   Monitor,
   Plus,
   Share2,
   Shield,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Terminal,
   X,
 } from "lucide-react";
@@ -29,6 +35,17 @@ import {
   type Release,
   type SiteContent,
 } from "@/lib/content";
+import {
+  DEAR_DIARY_GITHUB_RELEASES_URL,
+  DEAR_DIARY_HIGHLIGHTS,
+  DEAR_DIARY_RELEASE,
+  DEAR_DIARY_RELEASE_PATH,
+  androidSdkRequirementLabel,
+  formatApkSizeMb,
+  isValidDearDiaryRelease,
+  syncDearDiaryProduct,
+  type DearDiaryReleaseManifest,
+} from "@/lib/dear-diary-release";
 import { parseFaq } from "@/lib/seo";
 import { ProductVisual } from "./visuals";
 import { MediaImage } from "./media-image";
@@ -97,7 +114,147 @@ function useDetectedPlatform(product: Product) {
   return { detected, platform, setPlatform };
 }
 
+function useDearDiaryRelease(enabled: boolean): DearDiaryReleaseManifest {
+  const [manifest, setManifest] = useState<DearDiaryReleaseManifest>(DEAR_DIARY_RELEASE);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    fetch(DEAR_DIARY_RELEASE_PATH, { headers: { Accept: "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && isValidDearDiaryRelease(data)) {
+          setManifest(data);
+        }
+      })
+      .catch(() => {
+        /* keep build-time verified release.json fallback */
+      });
+    return () => {
+      active = false;
+    };
+  }, [enabled]);
+
+  return manifest;
+}
+
+function DearDiaryHeroDownloadBlock({
+  product,
+  release,
+  copiedKey,
+  copy,
+}: {
+  product: Product;
+  release: DearDiaryReleaseManifest;
+  copiedKey: string;
+  copy: (value: string, key?: string) => void;
+}) {
+  const githubRepo = resolveProductGitHubRepo(product);
+  const sizeLabel = formatApkSizeMb(release.sizeBytes);
+  const sdkLabel = androidSdkRequirementLabel(release.minAndroidSdk);
+
+  return (
+    <div className="pl-cta-wrap">
+      <div className="pl-cta">
+        <a
+          href={release.apkUrl}
+          rel="noopener noreferrer"
+          className="button orange"
+        >
+          <Download size={18} />
+          Download Dear Diary for Android
+        </a>
+        <a
+          href={DEAR_DIARY_GITHUB_RELEASES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="button light"
+        >
+          <GithubIcon size={18} />
+          GitHub Releases
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        {githubRepo && <GitHubStarButton repo={githubRepo} />}
+      </div>
+
+      <div className="dd-release-panel" aria-label="Latest Dear Diary Android release">
+        <div className="dd-release-meta">
+          <span className="dd-version-badge">v{release.versionName}</span>
+          <span className="dd-meta-chip">{sizeLabel}</span>
+          <span className="dd-meta-chip">{sdkLabel}</span>
+          <span className="dd-meta-chip">
+            <ShieldCheck size={13} aria-hidden="true" />
+            Universal APK · Free &amp; ad-free
+          </span>
+        </div>
+
+        <p className="dd-changelog">
+          <strong>What’s new in v{release.versionName}:</strong> {release.changelog}
+        </p>
+
+        <details className="dd-checksum-details">
+          <summary>
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>SHA-256 verification checksum</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          <div className="dd-checksum-body">
+            <div className="dd-checksum-row">
+              <span className="dd-checksum-label">APK SHA-256</span>
+              <button
+                type="button"
+                className="dd-checksum-code"
+                onClick={() => copy(release.sha256, "dd-apk-sha256")}
+                aria-label="Copy Dear Diary APK SHA-256 checksum"
+              >
+                <span>
+                  {copiedKey === "dd-apk-sha256" ? "Copied APK SHA-256 ✓" : release.sha256}
+                </span>
+                <Copy size={13} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="dd-checksum-row">
+              <span className="dd-checksum-label">Signing Certificate SHA-256</span>
+              <button
+                type="button"
+                className="dd-checksum-code"
+                onClick={() => copy(release.signingCertSha256, "dd-cert-sha256")}
+                aria-label="Copy Dear Diary signing certificate SHA-256"
+              >
+                <span>
+                  {copiedKey === "dd-cert-sha256"
+                    ? "Copied signing cert SHA-256 ✓"
+                    : release.signingCertSha256}
+                </span>
+                <Copy size={13} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="dd-checksum-hint">
+              Package <code>{release.packageId}</code> · Build {release.versionCode} ·{" "}
+              {release.sizeBytes.toLocaleString("en-US")} bytes · Synced with{" "}
+              <a href={DEAR_DIARY_RELEASE_PATH}>release.json</a>. Need split-ABI APKs (
+              <code>arm64-v8a</code>), Linux builds, or source info?{" "}
+              <a
+                href={DEAR_DIARY_GITHUB_RELEASES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open GitHub Releases
+              </a>
+              .
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  );
+}
+
 function latestReleaseIndex(product: Product, platform: string) {
+  if (product.slug === "dear-diary" && platform === "Android") {
+    const idx = product.releases.findIndex((r) => r.platform === "Android");
+    if (idx >= 0) return idx;
+  }
   let best = -1;
   product.releases.forEach((r, i) => {
     if (r.platform === platform && (best < 0 || r.date > product.releases[best].date)) {
@@ -493,28 +650,55 @@ function ProductOverviewAndDownloads({
                 </button>
               ))}
             </div>
-            <details className="release-help" style={{ margin: "12px 0" }}>
-              <summary>Not sure which to download?</summary>
-              <p>
-                <strong>.deb</strong> — Best for Ubuntu, Debian, Linux Mint, Pop!_OS, and Zorin OS.
-                Double-click to install or run <code>sudo apt install ./file.deb</code>.
-              </p>
-              <p>
-                <strong>.pkg.tar.zst</strong> — For Arch Linux, Manjaro, EndeavourOS, and CachyOS.
-                Install with <code>sudo pacman -U file.pkg.tar.zst</code>.
-              </p>
-              <p>
-                <strong>.tar.gz</strong> — Portable archive that works on any Linux distribution
-                (Fedora, openSUSE, NixOS, etc.). Extract and run the binary directly.
-              </p>
-              <p>
-                <strong>.AppImage</strong> — Universal Linux executable. Make it executable with{" "}
-                <code>chmod +x file.AppImage</code> and run it directly.
-              </p>
-            </details>
+            {product.slug === "dear-diary" ? (
+              <details className="release-help" style={{ margin: "12px 0" }}>
+                <summary>Which Android build should I choose?</summary>
+                <p>
+                  <strong>Universal APK (recommended)</strong> — Works on all Android 8.0+ (API 26)
+                  phones and tablets, and automatically checks{" "}
+                  <code>/dear-diary/release.json</code> for verified updates.
+                </p>
+                <p>
+                  <strong>Split-ABI APKs (<code>arm64-v8a</code>), Linux &amp; source</strong> —
+                  Available on{" "}
+                  <a
+                    href={DEAR_DIARY_GITHUB_RELEASES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Releases
+                  </a>
+                  .
+                </p>
+              </details>
+            ) : (
+              <details className="release-help" style={{ margin: "12px 0" }}>
+                <summary>Not sure which to download?</summary>
+                <p>
+                  <strong>.deb</strong> — Best for Ubuntu, Debian, Linux Mint, Pop!_OS, and Zorin OS.
+                  Double-click to install or run <code>sudo apt install ./file.deb</code>.
+                </p>
+                <p>
+                  <strong>.pkg.tar.zst</strong> — For Arch Linux, Manjaro, EndeavourOS, and CachyOS.
+                  Install with <code>sudo pacman -U file.pkg.tar.zst</code>.
+                </p>
+                <p>
+                  <strong>.tar.gz</strong> — Portable archive that works on any Linux distribution
+                  (Fedora, openSUSE, NixOS, etc.). Extract and run the binary directly.
+                </p>
+                <p>
+                  <strong>.AppImage</strong> — Universal Linux executable. Make it executable with{" "}
+                  <code>chmod +x file.AppImage</code> and run it directly.
+                </p>
+              </details>
+            )}
             {displayedReleases.map(({ release, index }) => {
               const fileName = fileNameOf(release.url);
               const ext = fileExt(release.url);
+              const directHref =
+                product.slug === "dear-diary" && release.platform === "Android"
+                  ? release.url
+                  : downloadHref(product, index);
               return (
                 <div key={index} className="pl-release-card">
                   <div className="pl-release-info">
@@ -545,7 +729,8 @@ function ProductOverviewAndDownloads({
                     )}
                     <span>
                       {release.architecture}
-                      {ext ? ` · ${ext}` : ""} · Released {release.date}
+                      {ext ? ` · ${ext}` : ""}
+                      {release.date ? ` · Released ${release.date}` : ""}
                     </span>
                     {release.requirements && <small>{release.requirements}</small>}
                     {release.notes && <p className="pl-release-notes">{release.notes}</p>}
@@ -563,9 +748,15 @@ function ProductOverviewAndDownloads({
                     )}
                     <ReleaseHelp r={release} />
                   </div>
-                  <a href={downloadHref(product, index)} className="button dark" rel="nofollow">
+                  <a
+                    href={directHref}
+                    className="button dark"
+                    rel={product.slug === "dear-diary" && release.platform === "Android" ? "noopener noreferrer" : "nofollow"}
+                  >
                     <Download size={16} />
-                    Download free
+                    {product.slug === "dear-diary" && release.platform === "Android"
+                      ? "Download APK"
+                      : "Download free"}
                   </a>
                 </div>
               );
@@ -744,23 +935,30 @@ export function MobileAppTemplate({
   product: Product;
   content?: SiteContent;
 }) {
-  const { detected, platform, setPlatform } = useDetectedPlatform(product);
+  const isDearDiary = product.slug === "dear-diary";
+  const dearDiaryRelease = useDearDiaryRelease(isDearDiary);
+  const activeProduct = isDearDiary
+    ? syncDearDiaryProduct(product, dearDiaryRelease)
+    : product;
+  const { detected, platform, setPlatform } = useDetectedPlatform(activeProduct);
   const { copiedKey, copy } = useClipboard();
-  const androidIdx = latestReleaseIndex(product, "Android");
-  const iosIdx = latestReleaseIndex(product, "iOS");
-  const hasStoreReleases = product.status === "released" && (androidIdx >= 0 || iosIdx >= 0);
+  const androidIdx = latestReleaseIndex(activeProduct, "Android");
+  const iosIdx = latestReleaseIndex(activeProduct, "iOS");
+  const hasStoreReleases =
+    activeProduct.status === "released" && (androidIdx >= 0 || iosIdx >= 0);
+  const highlightIcons = [Sparkles, Lock, Heart, Bell, ShieldCheck];
 
   return (
-    <ProductPageShell product={product} content={content}>
+    <ProductPageShell product={activeProduct} content={content}>
       <section className="pl-hero mobile-hero">
         <div className="pl-hero-content">
           <span className="eyebrow">
             <Smartphone size={14} />
             Mobile App
           </span>
-          <h1>{product.name}</h1>
-          <p className="pl-tagline">{cleanDisplayText(product.tagline)}</p>
-          {product.slug === "dear-diary" && (
+          <h1>{activeProduct.name}</h1>
+          <p className="pl-tagline">{cleanDisplayText(activeProduct.tagline)}</p>
+          {isDearDiary && (
             <p className="pl-description" style={{ fontWeight: 500 }}>
               Dear Diary is a private, offline-first Android journal for writing entries, tracking
               moods, and keeping photos and voice notes. Your journal stays on your device by default,
@@ -769,64 +967,142 @@ export function MobileAppTemplate({
               <Link href="/dear-diary/privacy">Privacy Policy</Link> for details.
             </p>
           )}
-          <p className="pl-description">{cleanDisplayText(product.description.split("\n\n")[0])}</p>
+          {!isDearDiary && (
+            <p className="pl-description">
+              {cleanDisplayText(activeProduct.description.split("\n\n")[0])}
+            </p>
+          )}
 
-          <PrimaryCtaBlock product={product} detected={detected} platform={platform} />
+          {isDearDiary ? (
+            <DearDiaryHeroDownloadBlock
+              product={activeProduct}
+              release={dearDiaryRelease}
+              copiedKey={copiedKey}
+              copy={copy}
+            />
+          ) : (
+            <PrimaryCtaBlock product={activeProduct} detected={detected} platform={platform} />
+          )}
 
           <div className="pl-platforms">
-            {product.platforms.map((p) => (
+            {activeProduct.platforms.map((p) => (
               <span key={p}>{p}</span>
             ))}
           </div>
         </div>
 
         <div className="pl-hero-showcase">
-          <ProductHeroVisual product={product} />
+          <ProductHeroVisual product={activeProduct} />
         </div>
       </section>
 
       <section className="pl-features" id="features">
-        <h2>Designed for mobile</h2>
-        <div className="pl-features-grid mobile-features">
-          {product.features.map((feature, i) => (
-            <div key={i} className="pl-feature-card">
-              <span className="pl-feature-icon" aria-hidden="true">
-                <Check size={18} />
-              </span>
-              <p>{cleanDisplayText(feature)}</p>
-            </div>
-          ))}
-        </div>
+        <h2>{isDearDiary ? "Built for calm, private reflection" : "Designed for mobile"}</h2>
+        {isDearDiary ? (
+          <div className="dd-highlights-grid">
+            {DEAR_DIARY_HIGHLIGHTS.map((item, i) => {
+              const Icon = highlightIcons[i % highlightIcons.length];
+              return (
+                <div key={item.title} className="pl-feature-card dd-highlight-card">
+                  <span className="pl-feature-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                  {item.pills && (
+                    <div className="dd-sanctuary-pills" aria-label="Included visual themes">
+                      {item.pills.map((theme) => (
+                        <span key={theme}>{theme}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="pl-features-grid mobile-features">
+            {activeProduct.features.map((feature, i) => (
+              <div key={i} className="pl-feature-card">
+                <span className="pl-feature-icon" aria-hidden="true">
+                  <Check size={18} />
+                </span>
+                <p>{cleanDisplayText(feature)}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {hasStoreReleases && (
         <section className="pl-store-badges">
-          <h2>Get {product.name}</h2>
+          <h2>Get {activeProduct.name}</h2>
           <div className="store-badge-row">
-            {androidIdx >= 0 && (
-              <a href={downloadHref(product, androidIdx)} rel="nofollow" className="store-badge">
-                <Download size={24} />
-                <div>
-                  <small>DOWNLOAD FOR</small>
-                  <strong>Android</strong>
-                </div>
-              </a>
-            )}
-            {iosIdx >= 0 && (
-              <a href={downloadHref(product, iosIdx)} rel="nofollow" className="store-badge">
-                <Download size={24} />
-                <div>
-                  <small>DOWNLOAD FOR</small>
-                  <strong>iOS</strong>
-                </div>
-              </a>
+            {isDearDiary ? (
+              <>
+                <a
+                  href={dearDiaryRelease.apkUrl}
+                  rel="noopener noreferrer"
+                  className="store-badge"
+                >
+                  <Download size={24} />
+                  <div>
+                    <small>
+                      v{dearDiaryRelease.versionName} · {formatApkSizeMb(dearDiaryRelease.sizeBytes)} ·{" "}
+                      {androidSdkRequirementLabel(dearDiaryRelease.minAndroidSdk)}
+                    </small>
+                    <strong>Download Dear Diary for Android</strong>
+                  </div>
+                </a>
+                <a
+                  href={DEAR_DIARY_GITHUB_RELEASES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="store-badge"
+                >
+                  <GithubIcon size={24} />
+                  <div>
+                    <small>SPLIT-ABI (ARM64-V8A), LINUX &amp; SOURCE</small>
+                    <strong>GitHub Releases</strong>
+                  </div>
+                </a>
+              </>
+            ) : (
+              <>
+                {androidIdx >= 0 && (
+                  <a
+                    href={downloadHref(activeProduct, androidIdx)}
+                    rel="nofollow"
+                    className="store-badge"
+                  >
+                    <Download size={24} />
+                    <div>
+                      <small>DOWNLOAD FOR</small>
+                      <strong>Android</strong>
+                    </div>
+                  </a>
+                )}
+                {iosIdx >= 0 && (
+                  <a
+                    href={downloadHref(activeProduct, iosIdx)}
+                    rel="nofollow"
+                    className="store-badge"
+                  >
+                    <Download size={24} />
+                    <div>
+                      <small>DOWNLOAD FOR</small>
+                      <strong>iOS</strong>
+                    </div>
+                  </a>
+                )}
+              </>
             )}
           </div>
         </section>
       )}
 
       <ProductOverviewAndDownloads
-        product={product}
+        product={activeProduct}
         content={content}
         platform={platform}
         setPlatform={setPlatform}

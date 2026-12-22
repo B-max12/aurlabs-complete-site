@@ -36,7 +36,12 @@ export const articleTitle = (a: Article) => {
 export const articleDescription = (a: Article) =>
   a.seoDescription?.trim() ? clip(a.seoDescription.trim(), 160) : clip(a.summary, 155);
 
-const latestRelease = (p: Product) => [...p.releases].sort((a, b) => b.date.localeCompare(a.date))[0];
+const latestRelease = (p: Product) => {
+  if (p.slug === "dear-diary" && p.releases[0]?.platform === "Android") {
+    return p.releases[0];
+  }
+  return [...p.releases].sort((a, b) => b.date.localeCompare(a.date))[0];
+};
 
 export function productJsonLd(p: Product) {
   const url = `${SITE}/${p.slug}`;
@@ -161,7 +166,7 @@ export function generateProductJsonLd(product: Product) {
     ...(release
       ? {
           softwareVersion: release.version,
-          datePublished: release.date,
+          ...(release.date ? { datePublished: release.date } : {}),
           downloadUrl: release.url,
         }
       : {}),

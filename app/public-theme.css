@@ -3002,3 +3002,185 @@ html[data-theme="dark"] .public-site .pl-trust-strip svg {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* Dear Diary Release Hub (synced with /dear-diary/release.json) */
+.public-site .dd-release-panel {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, #8d6613 32%, var(--line));
+  background: color-mix(in srgb, var(--white) 86%, rgba(237, 232, 228, 0.72));
+  box-shadow:
+    0 12px 28px -14px rgba(141, 102, 19, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+html[data-theme="dark"] .public-site .dd-release-panel {
+  background: color-mix(in srgb, var(--white) 86%, rgba(25, 19, 6, 0.78));
+  border-color: color-mix(in srgb, #8d6613 46%, var(--line));
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(237, 232, 228, 0.14);
+}
+.public-site .dd-release-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.public-site .dd-version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: linear-gradient(135deg, #8d6613, #b58524);
+  color: #fffdf8;
+}
+.public-site .dd-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--st-wash);
+  border: 1px solid var(--line);
+}
+.public-site .dd-changelog {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.public-site .dd-changelog strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.public-site .dd-checksum-details {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.public-site .dd-checksum-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.public-site .dd-checksum-details summary::-webkit-details-marker {
+  display: none;
+}
+.public-site .dd-checksum-details summary:hover {
+  color: #8d6613;
+}
+html[data-theme="dark"] .public-site .dd-checksum-details summary:hover {
+  color: #e4ba64;
+}
+.public-site .dd-checksum-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.public-site .dd-checksum-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.public-site .dd-checksum-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.public-site .dd-checksum-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--st-wash);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-all;
+  cursor: pointer;
+}
+.public-site .dd-checksum-code:hover {
+  border-color: #8d6613;
+}
+.public-site .dd-checksum-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.public-site .dd-checksum-hint a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.public-site .dd-highlights-grid {
+  width: min(1280px, calc(100% - 96px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.public-site .dd-highlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.public-site .dd-highlight-card h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.public-site .dd-highlight-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.public-site .dd-sanctuary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.public-site .dd-sanctuary-pills span {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--st-wash);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+@media (max-width: 768px) {
+  .public-site .dd-highlights-grid {
+    width: calc(100% - 32px);
+  }
+  .public-site .dd-release-panel {
+    padding: 16px;
+  }
+}

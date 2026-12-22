@@ -2,6 +2,7 @@ import { cache } from "react";
 import * as nextCache from "next/cache";
 import { db } from "./db";
 import { defaultContent, type SiteContent, type ContentKind } from "./content";
+import { syncDearDiaryProduct } from "./dear-diary-release";
 
 export const PUBLIC_CONTENT_TAG = "site-content";
 
@@ -39,6 +40,9 @@ export async function readContent(includeDrafts=false):Promise<SiteContent>{
   }
   for(const k of ["products","journal","research","columns","team"] as const){
     if(!includeDrafts)(data[k] as unknown[])=data[k].filter(x=>x.published);
+  }
+  if(!includeDrafts){
+    data.products=data.products.map(p=>syncDearDiaryProduct(p));
   }
   const sortEditorial=(a:{publishedAt?:string;date:string},b:{publishedAt?:string;date:string})=>(b.publishedAt||b.date).localeCompare(a.publishedAt||a.date);
   data.journal.sort(sortEditorial);data.research.sort(sortEditorial);data.columns.sort(sortEditorial);

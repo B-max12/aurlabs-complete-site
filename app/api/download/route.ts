@@ -1,4 +1,5 @@
 import { readContent, clientIp, rateLimit } from "@/lib/server";
+import { syncDearDiaryProduct } from "@/lib/dear-diary-release";
 import { sql } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -41,7 +42,8 @@ async function handle(req: Request, count: boolean) {
 
   let product;
   try {
-    product = (await readContent()).products.find((p) => p.slug === slug);
+    const raw = (await readContent()).products.find((p) => p.slug === slug);
+    product = raw ? syncDearDiaryProduct(raw) : undefined;
   } catch {
     return back("/" + slug);
   }
