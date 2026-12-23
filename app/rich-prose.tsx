@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cleanDisplayText } from "@/lib/content";
+import { sanitizeSameOriginUrl } from "@/lib/seo";
 
 export type TocHeading = {
   id: string;
@@ -59,8 +60,9 @@ function renderInline(text: string): ReactNode[] {
     if (match[1] !== undefined) {
       out.push(<code key={`c-${key++}`}>{match[1]}</code>);
     } else if (match[2] !== undefined && match[3] !== undefined) {
+      const href = sanitizeSameOriginUrl(match[3]);
       out.push(
-        <a key={`a-${key++}`} href={match[3]} target="_blank" rel="noopener noreferrer">
+        <a key={`a-${key++}`} href={href} target="_blank" rel="noopener noreferrer">
           {cleanDisplayText(match[2])}
         </a>
       );

@@ -11,11 +11,11 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aurlabs.online"),
-  title: "Aur Labs — Good software. For everyone.",
+  title: "Aur Labs — Free Open-Source Desktop, Mobile & CLI Software",
   description:
-    "An independent, non-profit software lab building useful free tools for people everywhere. Explore our work, join the team, or share a problem worth solving.",
+    "An independent, non-profit software lab building free desktop, mobile, and CLI tools for everyone. Explore our apps, read the lab journal, or join us.",
   openGraph: {
-    title: "Aur Labs — Good software. For everyone.",
+    title: "Aur Labs — Free Open-Source Desktop, Mobile & CLI Software",
     description: "Useful tools. Thoughtful design. Zero price tags.",
     type: "website",
     images: [

@@ -283,7 +283,9 @@ export function GitHubStarButton({
         />
         <span>{starred ? "Starred" : "Star"}</span>
         {stars !== null && (
-          <span className="gh-star-count">{formatStarCount(stars)}</span>
+          <span className="gh-star-count" aria-hidden="true">
+            {formatStarCount(stars)}
+          </span>
         )}
       </button>
 
