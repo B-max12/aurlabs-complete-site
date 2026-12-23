@@ -366,7 +366,7 @@ function ProductHeroVisual({ product }: { product: Product }) {
         type="button"
         className="screenshot-main"
         onClick={() => dialog.current?.showModal()}
-        aria-label="Enlarge screenshot"
+        aria-label="Explore screenshot in fullscreen"
       >
         <MediaImage
           src={product.screenshots[shot]}

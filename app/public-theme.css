@@ -779,7 +779,7 @@ html[data-theme="dark"] .public-site .page-intro h1 span {
 .public-site .status-pill.development { background: rgba(141, 102, 19, 0.35); color: #dfd7cf; }
 .public-site .status-pill.development i { background: #c2b6a6; }
 html[data-theme="light"] .public-site .status-pill.released { background: #ecfdf3; color: #067647; }
-html[data-theme="light"] .public-site .status-pill.development { background: #e4ddd7; color: #8d6613; }
+html[data-theme="light"] .public-site .status-pill.development { background: #e4ddd7; color: #6b4c0a; }
 
 /* Footer */
 .public-site .site-footer { background: var(--st-wash); border-top: 1px solid var(--line); }

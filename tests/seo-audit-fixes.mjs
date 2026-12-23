@@ -132,4 +132,13 @@ assert.ok(siteSrc.includes('headingLevel="h2"'), "Section index article cards mu
 assert.ok(siteSrc.includes("article-author-card"), "Article detail must render author bio card");
 assert.ok(siteSrc.includes("footer-products-nav"), "Footer must link flagship products");
 
+// 7. GSC legacy Aurelis -> GrabIt redirect + Lighthouse A11y/image guards
+const proxySrc = fs.readFileSync(path.join(root, "proxy.ts"), "utf8");
+assert.ok(proxySrc.includes('aurelis: "/grabit"'), "proxy.ts must redirect legacy aurelis URLs to /grabit");
+assert.ok(proxySrc.includes('"aureli-s": "/grabit"'), "proxy.ts must redirect legacy aureli-s URLs to /grabit");
+const mediaImgSrc = fs.readFileSync(path.join(root, "app/media-image.tsx"), "utf8");
+assert.ok(mediaImgSrc.includes("intrinsicWidth") && mediaImgSrc.includes("intrinsicHeight"), "MediaImage must emit intrinsic width/height");
+const ghStarSrc = fs.readFileSync(path.join(root, "app/github-star.tsx"), "utf8");
+assert.ok(ghStarSrc.includes('className="gh-star-count" aria-hidden="true"'), "GitHubStarButton count badge must be aria-hidden to preserve label-content-name match");
+
 console.log("All SEO & GEO audit fix assertions passed.");
