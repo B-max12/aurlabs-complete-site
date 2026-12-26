@@ -27,11 +27,11 @@ export const defaultContent: SiteContent = {
     {id:"aur-cli",slug:"aur-cli",name:"Aur CLI",tagline:"Less busywork. More building.",description:"A concept for a friendly command-line companion, designed to make repeatable developer tasks easier to understand.\n\nThis is a catalogue concept, not a working command-line package. Commands shown in the interface are illustrative and should not be installed or run.",category:"cli",platforms:["Windows","macOS","Linux"],status:"concept",featured:true,accent:"mint",visual:"terminal",features:["Readable, helpful terminal output","Guided setup without the guesswork","A simpler development routine"],screenshots:[],repository:"",license:"To be confirmed before release",releases:[],published:true}
   ],
   journal: [
-    {id:"why-free",slug:"why-we-build-for-everyone",title:"Good tools shouldn’t be a privilege.",summary:"The idea behind Aur Labs, and why access belongs at the heart of what we build.",tag:"From the lab",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"A useful tool can change a day. It can save someone an hour, make a complicated task understandable, or help an idea become something real. Access to those tools matters.\n\nAur Labs exists to build free software and apps for people everywhere. Our starting point is simple: listen to a real problem, understand who experiences it, and look for the smallest helpful solution.\n\nFree doesn’t mean careless. We want our work to feel considered, welcoming, and easy to use. That includes clear interfaces, honest product information, and support that treats people with respect.\n\nWe’re at the beginning. The catalogue currently includes clearly marked design concepts, and we’ll share verified releases as they become available. If you have a problem, a skill, or an idea to contribute, there’s a place to start here."},
-    {id:"design-with-care",slug:"designing-with-a-little-more-care",title:"A little less friction. A little more care.",summary:"Our approach to interfaces that help people feel capable, one small decision at a time.",tag:"Design notes",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"A good interface answers the next question before it becomes a problem. What does this button do? Where did my work go? How can I fix this mistake?\n\nWe aim to make those answers visible. Clear labels, helpful examples, readable type, and forgiving forms are part of that commitment.\n\nOur website companion Auri is a small expression of this idea. It offers guidance when you ask and explains form errors with an example. It doesn’t need to interrupt you to be useful.\n\nThese are design principles we intend to keep improving through feedback. Tell us where something feels confusing, and help us make it clearer."}
+    {id:"why-free",slug:"why-we-build-for-everyone",title:"Good tools shouldn’t be a privilege.",summary:"The idea behind Aur Labs, and why access belongs at the heart of what we build.",tag:"From the lab",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"A useful tool can change a day. It can save someone an hour, make a complicated task understandable, or help an idea become something real. Access to those tools matters.\n\n## Why access comes first\n\nAur Labs exists to build free software and apps for people everywhere. Our starting point is simple: listen to a real problem, understand who experiences it, and look for the smallest helpful solution.\n\n## Free does not mean careless\n\nFree doesn’t mean careless. We want our work to feel considered, welcoming, and easy to use. That includes clear interfaces, honest product information, and support that treats people with respect.\n\nWe’re at the beginning. The catalogue currently includes clearly marked design concepts, and we’ll share verified releases as they become available. If you have a problem, a skill, or an idea to contribute, there’s a place to start here."},
+    {id:"design-with-care",slug:"designing-with-a-little-more-care",title:"A little less friction. A little more care.",summary:"Our approach to interfaces that help people feel capable, one small decision at a time.",tag:"Design notes",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"A good interface answers the next question before it becomes a problem. What does this button do? Where did my work go? How can I fix this mistake?\n\n## Making controls and recovery clear\n\nWe aim to make those answers visible. Clear labels, helpful examples, readable type, and forgiving forms are part of that commitment.\n\n## Quiet guidance over clutter\n\nOur website companion Auri is a small expression of this idea. It offers guidance when you ask and explains form errors with an example. It doesn’t need to interrupt you to be useful.\n\nThese are design principles we intend to keep improving through feedback. Tell us where something feels confusing, and help us make it clearer."}
   ],
   research: [
-    {id:"accessibility",slug:"making-useful-tools-more-accessible",title:"What makes a free tool truly accessible?",summary:"An open question about devices, connectivity, language, and the people software leaves out.",tag:"Research direction",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"Price is one barrier to access, but it isn’t the only one. A tool may be free and still be difficult to use on an older device, a slow connection, or with assistive technology.\n\nWe want to explore how simple interfaces, small downloads, clear language, and thoughtful platform support can make software more useful to more people.\n\nThis is a research direction, not a completed study. No findings, benchmarks, or participant results are claimed here.\n\nHave a relevant experience or an idea for an experiment? Share it through our contact page. Practical examples can help shape the questions we investigate next."}
+    {id:"accessibility",slug:"making-useful-tools-more-accessible",title:"What makes a free tool truly accessible?",summary:"An open question about devices, connectivity, language, and the people software leaves out.",tag:"Research direction",author:"Aur Labs",date:"2026-10-11",cover:"",published:true,body:"Price is one barrier to access, but it isn’t the only one. A tool may be free and still be difficult to use on an older device, a slow connection, or with assistive technology.\n\n## Beyond zero price tags\n\nWe want to explore how simple interfaces, small downloads, clear language, and thoughtful platform support can make software more useful to more people.\n\n## What this research direction covers\n\nThis is a research direction, not a completed study. No findings, benchmarks, or participant results are claimed here.\n\nHave a relevant experience or an idea for an experiment? Share it through our contact page. Practical examples can help shape the questions we investigate next."}
   ],
   columns: [],
   team: [
@@ -47,6 +47,40 @@ export function cleanRepoUrl(url?: string): string {
   if (!trimmed) return "";
   return trimmed.replace(/\.git(?:\/)?$/i, "");
 }
+const STRIP_TRACKING_PARAMS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "utm_id",
+  "fbclid",
+  "gclid",
+]);
+
+/** Removes tracking query parameters from same-origin aurlabs.online links. */
+export function sanitizeSameOriginUrl(rawUrl: string): string {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed) return "";
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (host === "aurlabs.online" || host === "www.aurlabs.online") {
+      u.protocol = "https:";
+      u.hostname = "aurlabs.online";
+      for (const key of [...u.searchParams.keys()]) {
+        if (STRIP_TRACKING_PARAMS.has(key.toLowerCase())) {
+          u.searchParams.delete(key);
+        }
+      }
+      return u.toString();
+    }
+  } catch {
+    // leave non-absolute URLs untouched
+  }
+  return trimmed;
+}
+
 export function cleanDisplayText(s?: string): string {
   if (!s) return "";
   return s

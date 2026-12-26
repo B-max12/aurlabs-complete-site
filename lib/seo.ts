@@ -1,7 +1,8 @@
-import { cleanRepoUrl, type Product, type Article, type EditorialKind, type Settings } from "./content";
+import { cleanRepoUrl, sanitizeSameOriginUrl, type Product, type Article, type EditorialKind, type Settings, type TeamMember } from "./content";
 import { getOrganizationSameAs } from "./social";
 
 export const SITE = "https://aurlabs.online";
+export { sanitizeSameOriginUrl };
 
 /** Turns the FAQ box text into question and answer pairs. Pairs are separated by a blank line; the first line is the question. */
 export function parseFaq(raw?: string): { q: string; a: string }[] {
@@ -29,12 +30,12 @@ export const productTitle = (p: Product) => p.seoTitle?.trim() || `${p.name} —
 export const productDescription = (p: Product) => p.seoDescription?.trim() || clip(p.description.split("\n\n")[0] || p.description, 155);
 export const articleTitle = (a: Article) => {
   const custom = a.seoTitle?.trim();
-  if (custom) return custom;
+  if (custom) return clip(custom, 60);
   const withBrand = `${a.title} — Aur Labs`;
   return withBrand.length <= 60 ? withBrand : clip(a.title, 60);
 };
 export const articleDescription = (a: Article) =>
-  a.seoDescription?.trim() ? clip(a.seoDescription.trim(), 160) : clip(a.summary, 155);
+  a.seoDescription?.trim() ? clip(a.seoDescription.trim(), 155) : clip(a.summary, 155);
 
 const latestRelease = (p: Product) => {
   if (p.slug === "dear-diary" && p.releases[0]?.platform === "Android") {
@@ -284,6 +285,145 @@ export function generateArticleJsonLd(article: Article, section: EditorialKind) 
           { "@type": "ListItem", position: 1, name: "Home", item: SITE },
           { "@type": "ListItem", position: 2, name: sectionName, item: `${SITE}/${section}` },
           { "@type": "ListItem", position: 3, name: article.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function generateProductGraphJsonLd(product: Product) {
+  const baseUrl = SITE;
+  const url = `${baseUrl}/${product.slug}`;
+  const release = latestRelease(product);
+
+  const softwareNode: Record<string, unknown> = {
+    "@type": "SoftwareApplication",
+    "@id": `${url}#software`,
+    name: product.name,
+    alternateName: product.tagline,
+    description: productDescription(product),
+    url,
+    applicationCategory:
+      product.category === "app"
+        ? "MobileApplication"
+        : product.category === "cli"
+          ? "DeveloperApplication"
+          : "DesktopApplication",
+    operatingSystem: product.platforms.join(", "),
+    ...(product.status === "released"
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            description: "Free software",
+          },
+          isAccessibleForFree: true,
+        }
+      : { isAccessibleForFree: true }),
+    author: { "@id": `${baseUrl}/#org` },
+    publisher: { "@id": `${baseUrl}/#org` },
+    ...(product.license ? { license: product.license } : {}),
+    ...(product.screenshots.length > 0
+      ? { screenshot: product.screenshots.map((s) => (s.startsWith("http") ? s : `${baseUrl}${s}`)) }
+      : {}),
+    ...(release
+      ? {
+          softwareVersion: release.version,
+          ...(release.date ? { datePublished: release.date } : {}),
+          downloadUrl: release.url,
+        }
+      : {}),
+    ...(cleanRepoUrl(product.repository) ? { codeRepository: cleanRepoUrl(product.repository) } : {}),
+    ...(product.features.length > 0 ? { featureList: product.features.join(", ") } : {}),
+    keywords: product.keyword || product.name,
+    inLanguage: "en",
+    isPartOf: { "@id": `${baseUrl}/#site` },
+  };
+
+  const breadcrumbNode = {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Products", item: `${baseUrl}/products` },
+      { "@type": "ListItem", position: 3, name: product.name, item: url },
+    ],
+  };
+
+  const orgStub = {
+    "@type": "Organization",
+    "@id": `${baseUrl}/#org`,
+    name: "Aur Labs",
+    url: `${baseUrl}/`,
+    logo: `${baseUrl}/logo-512.png`,
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [softwareNode, breadcrumbNode, orgStub],
+  };
+}
+
+export function generateWebPageJsonLd(
+  path: string,
+  title: string,
+  description: string,
+  pageType: "AboutPage" | "ContactPage" | "WebPage",
+  settings?: Partial<Settings>,
+  team: TeamMember[] = []
+) {
+  const url = `${SITE}${path}`;
+  const sameAs = getOrganizationSameAs(settings);
+  const rawEmail = settings?.email?.trim() || "aur@aurlabs.online";
+  const email = /^aur@aurlabs\.online$/i.test(rawEmail) ? "aur@aurlabs.online" : rawEmail;
+  const name = settings?.name?.trim() || "Aur Labs";
+  const crumbLabel = title.split(/\s+[—|]\s+/)[0] || title;
+
+  const orgNode: Record<string, unknown> = {
+    "@type": "Organization",
+    "@id": `${SITE}/#org`,
+    name,
+    url: `${SITE}/`,
+    logo: `${SITE}/logo-512.png`,
+    email,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(pageType === "AboutPage" && team.length > 0
+      ? {
+          member: team
+            .filter((m) => m.published)
+            .map((m) => ({
+              "@type": "Person",
+              name: m.name,
+              jobTitle: m.role,
+              ...(m.bio ? { description: m.bio } : {}),
+              ...(m.url ? { sameAs: m.url } : {}),
+            })),
+        }
+      : {}),
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": pageType,
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "en",
+        isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, name, url: `${SITE}/` },
+        about: { "@id": `${SITE}/#org` },
+      },
+      orgNode,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: crumbLabel, item: url },
         ],
       },
     ],

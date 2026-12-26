@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { defaultContent, type Product } from "@/lib/content";
 import { getPublicContent } from "@/lib/server";
-import { SITE, clip } from "@/lib/seo";
+import { SITE, clip, jsonLdScript } from "@/lib/seo";
 
 export type LegalKind = "privacy" | "terms" | "support";
 
@@ -114,9 +114,34 @@ export async function ProductLegalPage({
 
   const logo = product.screenshots?.[0];
   const updated = formatLegalDate(product.legalUpdatedAt);
+  const pageUrl = `${SITE}/${product.slug}/${kind}`;
+  const legalLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `${product.name} ${meta.label} — Aur Labs`,
+        inLanguage: "en",
+        about: { "@id": `${SITE}/${product.slug}#software` },
+        isPartOf: { "@id": `${SITE}/#site` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: product.name, item: `${SITE}/${product.slug}` },
+          { "@type": "ListItem", position: 3, name: meta.label, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="public-site min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(legalLd)} />
       <main className="reading-page legal" style={{ paddingTop: 48 }}>
         <div style={{ marginBottom: 28 }}>
           <Link
@@ -150,9 +175,9 @@ export async function ProductLegalPage({
             />
           ) : null}
           <div>
-            <span className="eyebrow">{meta.label}</span>
+            <span className="eyebrow">{product.name} · Aur Labs</span>
             <h1 style={{ fontSize: "clamp(32px, 5vw, 48px)", margin: "6px 0 4px" }}>
-              {product.name}
+              {product.name} {meta.label}
             </h1>
             <p className="muted" style={{ margin: 0, fontSize: 14 }}>
               by Aur Labs{updated ? ` · Last updated ${updated}` : ""}

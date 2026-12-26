@@ -34,5 +34,6 @@ jobs:
           node tests/editorial-columns-and-draft-service.mjs
           node tests/discovery.mjs
           node tests/dear-diary-release.mjs
+          node tests/seo-audit-fixes.mjs
       - name: Production build
         run: pnpm build
