@@ -205,7 +205,7 @@ export function buildDearDiaryAndroidRelease(
 /**
  * Keeps Dear Diary's public manual-download catalogue synchronized with
  * `/dear-diary/downloads.json`. The independent automatic-update feed
- * `/dear-diary/release.json` remains pinned while device testing is pending.
+ * `/dear-diary/release.json` is promoted separately for explicitly approved test releases.
  */
 export function syncDearDiaryProduct(
   product: Product,
