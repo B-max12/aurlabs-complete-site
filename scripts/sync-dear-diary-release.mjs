@@ -547,6 +547,86 @@ function validateManifest(m) {
   }
 }
 
+const ABI_SUFFIXES = { universal: 0, "arm64-v8a": 2000, "armeabi-v7a": 1000, x86_64: 4000 };
+const OTHER_SUFFIXES = [
+  "android.aab", "windows-x86_64-portable.zip", "linux-x86_64.tar.gz",
+  "macos-arm64.dmg", "macos-arm64.zip", "ios-unsigned.ipa",
+];
+
+function checkedAsset(release, filename) {
+  const assets = (release.assets || []).filter((a) => a.name === filename);
+  if (assets.length !== 1) throw new Error(`Missing or duplicate GitHub Release asset: ${filename}`);
+  const a = assets[0];
+  const url = `https://github.com/${REPO}/releases/download/${release.tag_name}/${filename}`;
+  if (a.browser_download_url !== url || !Number.isSafeInteger(a.size) || a.size <= 0 || !/^sha256:[a-f0-9]{64}$/.test(a.digest || "")) {
+    throw new Error(`Invalid GitHub asset metadata: ${filename}`);
+  }
+  return { url, sha256: a.digest.slice(7), sizeBytes: a.size };
+}
+
+async function fetchCheckedSmallAsset(asset) {
+  if (asset.sizeBytes > 100_000) throw new Error("Unexpectedly large release metadata asset");
+  const res = await fetch(asset.url, { headers: { "User-Agent": "aurlabs-dear-diary-release-sync/1.0" } });
+  if (!res.ok || !TRUSTED_DOWNLOAD_HOSTS.has(new URL(res.url).hostname)) throw new Error(`Could not fetch trusted release metadata at ${asset.url}`);
+  const body = Buffer.from(await res.arrayBuffer());
+  if (body.length !== asset.sizeBytes || crypto.createHash("sha256").update(body).digest("hex") !== asset.sha256) {
+    throw new Error(`Release metadata asset digest or size mismatch: ${asset.url}`);
+  }
+  return body.toString("utf8");
+}
+
+/**
+ * Preserve release-generated multi-ABI metadata and require all ten exact
+ * released files, as well as the official digest list. Never collapse a
+ * verified multi-ABI feed to a universal-only file.
+ */
+async function getCompleteReleaseMetadata(release, manifest, existing) {
+  const prefix = `dear-diary-${release.tag_name}-`;
+  const candidateName = `${prefix}release-manifest.json`;
+  if (!(release.assets || []).some((a) => a.name === candidateName)) {
+    if (existing?.artifacts) throw new Error("Refusing to replace a multi-ABI feed with a release missing its ABI candidate");
+    return {};
+  }
+  const candidateAsset = checkedAsset(release, candidateName);
+  const candidate = JSON.parse(await fetchCheckedSmallAsset(candidateAsset));
+  for (const key of ["packageId", "versionName", "versionCode", "apkUrl", "sha256", "sizeBytes", "signingCertSha256", "minAndroidSdk"]) {
+    if (candidate[key] !== manifest[key]) throw new Error(`Release candidate disagrees with verified universal APK: ${key}`);
+  }
+  const sums = new Map();
+  for (const line of (await fetchCheckedSmallAsset(checkedAsset(release, "SHA256SUMS.txt"))).split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const match = line.match(/^([a-f0-9]{64})\s+\*?([^\s]+)$/);
+    if (!match || sums.has(match[2])) throw new Error("Invalid or duplicate line in release checksum list");
+    sums.set(match[2], match[1]);
+  }
+  const checkSum = (name, asset) => {
+    if (sums.get(name) !== asset.sha256) throw new Error(`SHA256SUMS disagrees with GitHub: ${name}`);
+  };
+  checkSum(candidateName, candidateAsset);
+  const artifacts = {};
+  if (Object.keys(candidate.artifacts || {}).length !== Object.keys(ABI_SUFFIXES).length) throw new Error("Incomplete ABI candidate");
+  for (const [abi, offset] of Object.entries(ABI_SUFFIXES)) {
+    const filename = `${prefix}android-${abi}.apk`;
+    const asset = checkedAsset(release, filename);
+    checkSum(filename, asset);
+    const art = candidate.artifacts[abi];
+    if (!art || art.abi !== abi || art.versionCode !== manifest.versionCode + offset || art.apkUrl !== asset.url || art.sha256 !== asset.sha256 || art.sizeBytes !== asset.sizeBytes) {
+      throw new Error(`Candidate disagrees with release asset: ${filename}`);
+    }
+    artifacts[abi] = art;
+  }
+  const packages = {};
+  for (const suffix of OTHER_SUFFIXES) {
+    const fileName = prefix + suffix;
+    const asset = checkedAsset(release, fileName);
+    checkSum(fileName, asset);
+    packages[suffix] = asset;
+  }
+  const releaseDate = String(release.published_at || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) throw new Error("GitHub publication date missing");
+  return { artifacts, packages, releaseDate };
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const existing = fs.existsSync(opts.output)
@@ -601,17 +681,17 @@ async function main() {
     process.stderr.write("Inspecting AndroidManifest.xml and APK signing certificate...\n");
     const inspected = inspectApk(apkPath);
 
-    const versionName = inspected.versionName || versionNameFromTag;
-    if (versionNameFromTag && inspected.versionName && versionNameFromTag !== inspected.versionName) {
-      process.stderr.write(
-        `Note: release tag is "${tag}" while APK manifest versionName is "${inspected.versionName}"; using "${versionNameFromTag}" if tag matches release.\n`
-      );
-    }
-
-    const versionCode = opts.versionCode ?? inspected.versionCode;
-    const signingCertSha256 =
-      opts.signingCert || inspected.signingCertSha256 || existing?.signingCertSha256 || "";
-    const minAndroidSdk = opts.minAndroidSdk ?? inspected.minAndroidSdk ?? 26;
+    const versionName = inspected.versionName;
+    if (versionName !== versionNameFromTag) throw new Error("APK versionName does not match the release tag");
+    if (inspected.packageId !== EXPECTED_PACKAGE_ID) throw new Error("Unexpected APK package ID");
+    if (!inspected.signingCertSha256 || !inspected.certSources.length) throw new Error("Unable to inspect the APK signing certificate; refusing to reuse a prior fingerprint");
+    if (opts.signingCert && opts.signingCert !== inspected.signingCertSha256) throw new Error("Signing certificate override disagrees with inspected APK");
+    if (existing?.signingCertSha256 && existing.signingCertSha256 !== inspected.signingCertSha256) throw new Error("APK signing identity differs from the existing release; verify migration before publishing");
+    if (opts.versionCode !== null && opts.versionCode !== inspected.versionCode) throw new Error("Version code override disagrees with APK");
+    if (opts.minAndroidSdk !== null && opts.minAndroidSdk !== inspected.minAndroidSdk) throw new Error("Minimum SDK override disagrees with APK");
+    const versionCode = inspected.versionCode;
+    const signingCertSha256 = inspected.signingCertSha256;
+    const minAndroidSdk = inspected.minAndroidSdk;
 
     const changelog =
       opts.changelog ||
@@ -633,6 +713,7 @@ async function main() {
       minAndroidSdk,
     };
 
+    Object.assign(manifest, await getCompleteReleaseMetadata(release, manifest, existing));
     validateManifest(manifest);
 
     process.stderr.write(
