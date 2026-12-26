@@ -1,11 +1,74 @@
 {
   "packageId": "com.yourname.deardiary",
-  "versionName": "6.0.8",
-  "versionCode": 14,
-  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk",
-  "sha256": "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2",
-  "sizeBytes": 177929837,
-  "changelog": "6 handcrafted UI themes (Classic, Storybook, Typewriter, Ethereal Glass, Jade Serenity, My World), BunBun Study Buddy, enhanced Gratitude Jar animations, full lossless E2EE & Google Drive backup, and reliable background reminders.",
+  "versionName": "7.0.1",
+  "versionCode": 17,
+  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-universal.apk",
+  "sha256": "9830ed6df7937393dd4c41ddbb119d0ed0b7b25fa0b9529075cf6b2aa6a56aeb",
+  "sizeBytes": 183853346,
   "signingCertSha256": "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635",
-  "minAndroidSdk": 26
+  "minAndroidSdk": 26,
+  "changelog": "Android update compatibility and integrity hardening: native signing checks and matching ABI downloads, streaming APK verification and explicit installation confirmation. Includes one-tap BunBun shortcuts, Classic-only Theme Mode, Safina composer improvements and sculpted Wax Studio seals with Custom Sign.",
+  "artifacts": {
+    "universal": {
+      "abi": "universal",
+      "versionCode": 17,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-universal.apk",
+      "sha256": "9830ed6df7937393dd4c41ddbb119d0ed0b7b25fa0b9529075cf6b2aa6a56aeb",
+      "sizeBytes": 183853346
+    },
+    "arm64-v8a": {
+      "abi": "arm64-v8a",
+      "versionCode": 2017,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-arm64-v8a.apk",
+      "sha256": "8ffbb8fa0cb58b4dbf3236f368833b313b5778a30d3e678918ef92ed21afc9af",
+      "sizeBytes": 120540559
+    },
+    "armeabi-v7a": {
+      "abi": "armeabi-v7a",
+      "versionCode": 1017,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-armeabi-v7a.apk",
+      "sha256": "fa42b520e56d882a519a75fa8a3d257ae9b9ceeb30d720f5f8d4927c7489c71c",
+      "sizeBytes": 119777237
+    },
+    "x86_64": {
+      "abi": "x86_64",
+      "versionCode": 4017,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-x86_64.apk",
+      "sha256": "8ccf38b33066bd0aa065e563d40907f456be43d1927ccf7d4da92cecaae81b69",
+      "sizeBytes": 122019360
+    }
+  },
+  "packages": {
+    "android.aab": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android.aab",
+      "sha256": "a9f5bb68bd421fa5d4636f80c55d2a732ce2e319ee302238ba1b14104bacc9fa",
+      "sizeBytes": 176345207
+    },
+    "windows-x86_64-portable.zip": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-windows-x86_64-portable.zip",
+      "sha256": "09df317206b3196b9009e7c09256c4d7f12e3556566d0b8a9550d468abad6e33",
+      "sizeBytes": 102059883
+    },
+    "linux-x86_64.tar.gz": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-linux-x86_64.tar.gz",
+      "sha256": "3740e58cd39bbc3792f3b56c6bcb00a6c04ff0dbc3ef763b54bc20f0bd1e66b3",
+      "sizeBytes": 98490441
+    },
+    "macos-arm64.dmg": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-macos-arm64.dmg",
+      "sha256": "236e8cf2361969625269e4b32b69ea7114fe79d721c2fc1d3d21f13c11bff89f",
+      "sizeBytes": 128454613
+    },
+    "macos-arm64.zip": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-macos-arm64.zip",
+      "sha256": "e5e666b2162e9d202254e6603285771547fde3e9c31579e1967cce37d6e31bd3",
+      "sizeBytes": 115647705
+    },
+    "ios-unsigned.ipa": {
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-ios-unsigned.ipa",
+      "sha256": "2a98e330268fe462f846a01c3537deedd748b8bf842d31b7854683ac7222b7d4",
+      "sizeBytes": 103781988
+    }
+  },
+  "releaseDate": "2026-12-26"
 }
