@@ -40,7 +40,7 @@ import {
   DEAR_DIARY_GITHUB_ARCHIVE_URL,
   DEAR_DIARY_HIGHLIGHTS,
   DEAR_DIARY_RELEASE,
-  DEAR_DIARY_RELEASE_PATH,
+  DEAR_DIARY_DOWNLOADS_PATH,
   androidSdkRequirementLabel,
   formatApkSizeMb,
   isValidDearDiaryRelease,
@@ -121,7 +121,7 @@ function useDearDiaryRelease(enabled: boolean): DearDiaryReleaseManifest {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    fetch(DEAR_DIARY_RELEASE_PATH, { headers: { Accept: "application/json" } })
+    fetch(DEAR_DIARY_DOWNLOADS_PATH, { headers: { Accept: "application/json" } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && isValidDearDiaryRelease(data) && data.versionCode >= DEAR_DIARY_RELEASE.versionCode) {
@@ -129,7 +129,7 @@ function useDearDiaryRelease(enabled: boolean): DearDiaryReleaseManifest {
         }
       })
       .catch(() => {
-        /* keep build-time verified release.json fallback */
+        /* keep build-time verified manual download catalogue fallback */
       });
     return () => {
       active = false;
@@ -194,10 +194,12 @@ function DearDiaryHeroDownloadBlock({
         </p>
 
         <p className="dd-checksum-hint">
+          <strong>Manual downloads only:</strong> v{release.versionName} is available below.
+          Automatic updates to this version remain on hold pending compatibility testing.
           The Universal APK above is for fresh installs or compatible existing Universal builds.
           Existing Android users: export and verify a separate journal and media backup, then keep the
-          same signing identity and APK architecture. Older builds may need a manual download.
-          If the update is rejected, do not uninstall the app or clear its data.
+          same signing identity and APK architecture. If the update is rejected, do not uninstall
+          the app or clear its data.
           See <a href="#downloads">all packages</a> or{" "}
           <a href={DEAR_DIARY_GITHUB_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">older releases</a>.
         </p>
@@ -242,7 +244,7 @@ function DearDiaryHeroDownloadBlock({
             <p className="dd-checksum-hint">
               Package <code>{release.packageId}</code> · Build {release.versionCode} ·{" "}
               {release.sizeBytes.toLocaleString("en-US")} bytes · Synced with{" "}
-              <a href={DEAR_DIARY_RELEASE_PATH}>release.json</a>. Need a different architecture,
+              <a href={DEAR_DIARY_DOWNLOADS_PATH}>manual-download catalogue</a>. Need a different architecture,
               desktop build or source code?{" "}
               <a
                 href={DEAR_DIARY_GITHUB_RELEASES_URL}
@@ -572,7 +574,17 @@ function ProductOverviewAndDownloads({
   copy: (value: string, key?: string) => void;
 }) {
   const paragraphs = product.description.split("\n\n").filter(Boolean);
-  const faqs = parseFaq(product.faq);
+  const faqs = parseFaq(product.faq).map((item) => {
+    if (product.slug !== "dear-diary") return item;
+    const question = item.q.trim().toLowerCase();
+    if (question === "how do i update safely?" || question === "how does dear diary check for android updates?") {
+      return { ...item, a: "The current website packages are for manual downloads. Automatic updates to this release remain on hold. Export and verify a separate journal and media backup first; keep the same signing identity and Android APK architecture. If installation rejects the update, never uninstall or clear app data to force it." };
+    }
+    if (question === "which android build should i choose?" || question === "which package should i download?") {
+      return { ...item, a: "For a fresh Android installation, choose Universal or a supported architecture. Existing users should keep the same ABI and signing identity. Android AAB and unsigned iOS IPA are developer artifacts, not direct consumer installs. macOS builds target Apple Silicon; archived releases remain on GitHub." };
+    }
+    return item;
+  });
   const releasesForPlatform = product.releases.filter((r) => r.platform === platform);
   const displayedReleases: { release: Release; index: number }[] = (
     releasesForPlatform.length > 0 ? releasesForPlatform : product.releases
@@ -673,7 +685,7 @@ function ProductOverviewAndDownloads({
                   (<code>arm64-v8a</code>, <code>armeabi-v7a</code> or <code>x86_64</code>).
                   A Universal APK can have a lower Android build number, even when its displayed version is newer.
                   Before upgrading, export and verify journal and media backups; never uninstall or clear data to force an update.
-                  Earlier builds may require manual installation. Archived packages are available on{" "}
+                  Use a manual same-track upgrade for this release; automatic updates to it remain on hold. Archived packages are available on{" "}
                   <a
                     href={DEAR_DIARY_GITHUB_ARCHIVE_URL}
                     target="_blank"
