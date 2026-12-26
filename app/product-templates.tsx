@@ -37,6 +37,7 @@ import {
 } from "@/lib/content";
 import {
   DEAR_DIARY_GITHUB_RELEASES_URL,
+  DEAR_DIARY_GITHUB_ARCHIVE_URL,
   DEAR_DIARY_HIGHLIGHTS,
   DEAR_DIARY_RELEASE,
   DEAR_DIARY_RELEASE_PATH,
@@ -123,7 +124,7 @@ function useDearDiaryRelease(enabled: boolean): DearDiaryReleaseManifest {
     fetch(DEAR_DIARY_RELEASE_PATH, { headers: { Accept: "application/json" } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active && isValidDearDiaryRelease(data)) {
+        if (active && isValidDearDiaryRelease(data) && data.versionCode >= DEAR_DIARY_RELEASE.versionCode) {
           setManifest(data);
         }
       })
@@ -192,6 +193,15 @@ function DearDiaryHeroDownloadBlock({
           <strong>What’s new in v{release.versionName}:</strong> {release.changelog}
         </p>
 
+        <p className="dd-checksum-hint">
+          The Universal APK above is for fresh installs or compatible existing Universal builds.
+          Existing Android users: export and verify a separate journal and media backup, then keep the
+          same signing identity and APK architecture. Older builds may need a manual download.
+          If the update is rejected, do not uninstall the app or clear its data.
+          See <a href="#downloads">all packages</a> or{" "}
+          <a href={DEAR_DIARY_GITHUB_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">older releases</a>.
+        </p>
+
         <details className="dd-checksum-details">
           <summary>
             <ShieldCheck size={15} aria-hidden="true" />
@@ -232,8 +242,8 @@ function DearDiaryHeroDownloadBlock({
             <p className="dd-checksum-hint">
               Package <code>{release.packageId}</code> · Build {release.versionCode} ·{" "}
               {release.sizeBytes.toLocaleString("en-US")} bytes · Synced with{" "}
-              <a href={DEAR_DIARY_RELEASE_PATH}>release.json</a>. Need split-ABI APKs (
-              <code>arm64-v8a</code>), Linux builds, or source info?{" "}
+              <a href={DEAR_DIARY_RELEASE_PATH}>release.json</a>. Need a different architecture,
+              desktop build or source code?{" "}
               <a
                 href={DEAR_DIARY_GITHUB_RELEASES_URL}
                 target="_blank"
@@ -654,15 +664,18 @@ function ProductOverviewAndDownloads({
               <details className="release-help" style={{ margin: "12px 0" }}>
                 <summary>Which Android build should I choose?</summary>
                 <p>
-                  <strong>Universal APK (recommended)</strong> — Works on all Android 8.0+ (API 26)
-                  phones and tablets, and automatically checks{" "}
-                  <code>/dear-diary/release.json</code> for verified updates.
+                  <strong>Universal APK (recommended for fresh installs)</strong> — Supports ARM64,
+                  ARMv7 and x86_64 Android 8.0+ (API 26) devices. Existing Universal installs can
+                  use the same package only when the signing identity and version are compatible.
                 </p>
                 <p>
-                  <strong>Split-ABI APKs (<code>arm64-v8a</code>), Linux &amp; source</strong> —
-                  Available on{" "}
+                  <strong>Existing split APK installation?</strong> Select the matching ABI
+                  (<code>arm64-v8a</code>, <code>armeabi-v7a</code> or <code>x86_64</code>).
+                  A Universal APK can have a lower Android build number, even when its displayed version is newer.
+                  Before upgrading, export and verify journal and media backups; never uninstall or clear data to force an update.
+                  Earlier builds may require manual installation. Archived packages are available on{" "}
                   <a
-                    href={DEAR_DIARY_GITHUB_RELEASES_URL}
+                    href={DEAR_DIARY_GITHUB_ARCHIVE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -670,6 +683,7 @@ function ProductOverviewAndDownloads({
                   </a>
                   .
                 </p>
+                <p><strong>Developer packages:</strong> Android AAB and unsigned iOS IPA are not direct consumer installs.</p>
               </details>
             ) : (
               <details className="release-help" style={{ margin: "12px 0" }}>
