@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const releasePath = path.join(root, "public/dear-diary/release.json");
-assert.equal(fs.existsSync(releasePath), true, "public/dear-diary/release.json must exist");
+const releasePath = path.join(root, "public/dear-diary/downloads.json");
+assert.equal(fs.existsSync(releasePath), true, "public/dear-diary/downloads.json must exist");
 
 const rawReleaseText = fs.readFileSync(releasePath, "utf8");
-assert.equal(/<[A-Z0-9_]+>|PLACEHOLDER|TODO/i.test(rawReleaseText), false, "release.json must not contain placeholders");
+assert.equal(/<[A-Z0-9_]+>|PLACEHOLDER|TODO/i.test(rawReleaseText), false, "downloads.json must not contain placeholders");
 
 const manifest = JSON.parse(rawReleaseText);
 
@@ -40,6 +40,7 @@ assert.ok(manifest.changelog.trim().length >= 20, "changelog must be descriptive
 const {
   DEAR_DIARY_RELEASE,
   DEAR_DIARY_RELEASE_PATH,
+  DEAR_DIARY_DOWNLOADS_PATH,
   DEAR_DIARY_GITHUB_RELEASES_URL,
   DEAR_DIARY_HIGHLIGHTS,
   isValidDearDiaryRelease,
@@ -50,6 +51,14 @@ const {
 
 assert.deepEqual(DEAR_DIARY_RELEASE, manifest);
 assert.equal(DEAR_DIARY_RELEASE_PATH, "/dear-diary/release.json");
+assert.equal(DEAR_DIARY_DOWNLOADS_PATH, "/dear-diary/downloads.json");
+const updateFeed = JSON.parse(fs.readFileSync(path.join(root, "public/dear-diary/release.json"), "utf8"));
+assert.equal(updateFeed.versionName, "6.0.8", "automatic updater feed remains pinned while rollout is held");
+assert.equal(updateFeed.versionCode, 14);
+assert.equal(updateFeed.sha256, "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2");
+assert.equal(updateFeed.apkUrl, "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk");
+assert.notEqual(manifest.apkUrl, updateFeed.apkUrl);
+assert.ok(manifest.versionCode > updateFeed.versionCode);
 assert.equal(DEAR_DIARY_GITHUB_RELEASES_URL, "https://github.com/B-max12/dear_diary/releases/latest");
 assert.equal(isValidDearDiaryRelease(manifest), true);
 assert.equal(isValidDearDiaryRelease({ ...manifest, packageId: "com.evil.app" }), false);
@@ -63,6 +72,44 @@ assert.equal(isValidDearDiaryRelease({ ...manifest, sizeBytes: 0 }), false);
 assert.match(formatApkSizeMb(manifest.sizeBytes), /^\d+\.\d MB$/);
 assert.equal(androidSdkRequirementLabel(26), "Android 8.0+ (API 26)");
 
+// Verify official multi-ABI artifact map + full platform packages.
+const ABIS = ["universal", "arm64-v8a", "armeabi-v7a", "x86_64"];
+assert.deepEqual(Object.keys(manifest.artifacts), ABIS);
+assert.equal(Object.keys(manifest.packages).length, 6);
+assert.equal(manifest.artifacts.universal.versionCode, manifest.versionCode);
+assert.equal(manifest.artifacts["arm64-v8a"].versionCode, manifest.versionCode + 2000);
+assert.equal(manifest.artifacts["armeabi-v7a"].versionCode, manifest.versionCode + 1000);
+assert.equal(manifest.artifacts.x86_64.versionCode, manifest.versionCode + 4000);
+const modified = (fn) => {
+  const draft = structuredClone(manifest);
+  fn(draft);
+  return draft;
+};
+for (const mutator of [
+  (m) => delete m.artifacts["arm64-v8a"],
+  (m) => m.artifacts["arm64-v8a"].versionCode = m.versionCode,
+  (m) => m.artifacts.universal.sha256 = "0".repeat(64),
+  (m) => m.artifacts["arm64-v8a"].apkUrl = "https://github.com/other/repo/anything.apk",
+  (m) => m.artifacts.x86_64.abi = "arm64-v8a",
+  (m) => m.artifacts.x86_64.sizeBytes = 0,
+  (m) => delete m.packages["android.aab"],
+  (m) => m.packages["ios-unsigned.ipa"].url = "https://evil.example/malware.ipa",
+]) {
+  assert.equal(isValidDearDiaryRelease(modified(mutator)), false);
+}
+
+const legacyManifest = {
+  "packageId": "com.yourname.deardiary",
+  "versionName": "6.0.8",
+  "versionCode": 14,
+  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk",
+  "sha256": "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2",
+  "sizeBytes": 177929837,
+  "changelog": "6 handcrafted UI themes (Classic, Storybook, Typewriter, Ethereal Glass, Jade Serenity, My World), BunBun Study Buddy, enhanced Gratitude Jar animations, full lossless E2EE & Google Drive backup, and reliable background reminders.",
+  "signingCertSha256": "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635",
+  "minAndroidSdk": 26
+};
+assert.equal(isValidDearDiaryRelease(legacyManifest), true);
 // Verify syncDearDiaryProduct overwrites stale CMS Android release and preserves non-Android builds
 const staleDearDiary = {
   id: "dear-diary",
@@ -105,29 +152,29 @@ const staleDearDiary = {
   published: true,
 };
 
-const synced = syncDearDiaryProduct(staleDearDiary);
+const synced = syncDearDiaryProduct(staleDearDiary, legacyManifest);
 assert.equal(synced.releases[0].platform, "Android");
-assert.equal(synced.releases[0].version, manifest.versionName);
-assert.equal(synced.releases[0].url, manifest.apkUrl);
-assert.equal(synced.releases[0].checksum, manifest.sha256);
-assert.equal(synced.releases[0].notes, manifest.changelog);
+assert.equal(synced.releases[0].version, legacyManifest.versionName);
+assert.equal(synced.releases[0].url, legacyManifest.apkUrl);
+assert.equal(synced.releases[0].checksum, legacyManifest.sha256);
+assert.equal(synced.releases[0].notes, legacyManifest.changelog);
 assert.equal(synced.releases.length, 2);
 assert.equal(synced.releases[1].platform, "Linux");
 assert.equal(synced.repository, "https://github.com/B-max12/dear_diary");
 
 const otherProduct = { ...staleDearDiary, id: "grabit", slug: "grabit", name: "Grabit" };
-assert.deepEqual(syncDearDiaryProduct(otherProduct), otherProduct);
+assert.deepEqual(syncDearDiaryProduct(otherProduct, legacyManifest), otherProduct);
 
 // Current-version Android variants must survive every normalization pass
 // (server, client and download route), without shifting existing link indexes.
-const cmsAndroid = (filename, version = `v${manifest.versionName}`) => ({
+const cmsAndroid = (filename, version = `v${legacyManifest.versionName}`) => ({
   ...staleDearDiary.releases[0],
   version,
   url: `https://github.com/B-max12/dear_diary/releases/download/${version.startsWith("v") ? version : `v${version}`}/${filename}`,
   checksum: "cms",
   date: "2026-12-22",
 });
-const stem = `dear-diary-v${manifest.versionName}-android`;
+const stem = `dear-diary-v${legacyManifest.versionName}-android`;
 const secondaryFiles = [
   `${stem}-arm64-v8a.apk`,
   `${stem}-armeabi-v7a.apk`,
@@ -135,7 +182,7 @@ const secondaryFiles = [
   `${stem}.aab`,
 ];
 const variants = secondaryFiles.map((file, i) =>
-  cmsAndroid(file, i === 0 ? manifest.versionName : `v${manifest.versionName}`)
+  cmsAndroid(file, i === 0 ? legacyManifest.versionName : `v${legacyManifest.versionName}`)
 );
 const staleVariant = cmsAndroid("dear-diary-v5.0.0-android-arm64-v8a.apk", "v5.0.0");
 const wrongFile = cmsAndroid("dear-diary-v5.0.0-android-arm64-v8a.apk");
@@ -144,20 +191,40 @@ const duplicateVariant = { ...variants[0], url: `${variants[0].url}?download=1` 
 const populated = syncDearDiaryProduct({
   ...staleDearDiary,
   releases: [staleVariant, wrongFile, ...variants, duplicateUniversal, duplicateVariant, ...staleDearDiary.releases],
-});
+}, legacyManifest);
 assert.deepEqual(populated.releases.map((r) => r.url), [
-  manifest.apkUrl,
+  legacyManifest.apkUrl,
   staleDearDiary.releases[1].url,
   ...variants.map((r) => r.url),
 ]);
-assert.equal(populated.releases[0].checksum, manifest.sha256);
+assert.equal(populated.releases[0].checksum, legacyManifest.sha256);
 assert.equal(populated.releases[0].date, duplicateUniversal.date);
-assert.deepEqual(syncDearDiaryProduct(populated), populated);
+assert.deepEqual(syncDearDiaryProduct(populated, legacyManifest), populated);
 const filterOnNextManifest = syncDearDiaryProduct(populated, {
-  ...manifest, versionName: "99.0.0",
+  ...legacyManifest, versionName: "99.0.0",
 });
 assert.equal(filterOnNextManifest.releases.filter((r) => r.platform === "Android").length, 1);
 
+
+// Latest complete manifest supersedes stale CMS cards, keeps source archive
+// external, and returns deterministic ordering across server/client passes.
+const completeProduct = syncDearDiaryProduct(staleDearDiary, manifest);
+assert.equal(completeProduct.releases.length, 10);
+assert.equal(completeProduct.releases.filter((r) => r.platform === "Android").length, 5);
+assert.equal(completeProduct.releases.filter((r) => r.platform === "macOS").length, 2);
+assert.ok(completeProduct.releases.every((r) => r.version === manifest.versionName));
+assert.deepEqual(completeProduct.releases.map((r) => r.url), [
+  ...Object.values(manifest.artifacts).map((a) => a.apkUrl),
+  ...Object.values(manifest.packages).map((a) => a.url),
+]);
+assert.ok(completeProduct.releases.every((r) => r.date === manifest.releaseDate));
+assert.ok(completeProduct.releases.find((r) => r.url.endsWith(".aab")).requirements.includes("not directly installable"));
+assert.ok(completeProduct.releases.find((r) => r.url.endsWith(".ipa")).requirements.includes("not a direct install"));
+assert.deepEqual(syncDearDiaryProduct(completeProduct, manifest), completeProduct);
+assert.deepEqual(syncDearDiaryProduct({
+  ...completeProduct,
+  releases: [...completeProduct.releases, ...staleDearDiary.releases],
+}, manifest), completeProduct);
 // Verify all 5 Dear Diary highlights and 6 visual sanctuaries are present
 assert.equal(DEAR_DIARY_HIGHLIGHTS.length, 5);
 const allHighlightText = JSON.stringify(DEAR_DIARY_HIGHLIGHTS);
@@ -184,7 +251,10 @@ assert.ok(nextConfigSrc.includes("public, max-age=300"), "next.config.ts must se
 // Check product-templates.tsx wiring
 const templateSrc = fs.readFileSync(path.join(root, "app/product-templates.tsx"), "utf8");
 assert.ok(templateSrc.includes("Download Dear Diary for Android"), "Primary CTA button text must be present");
-assert.ok(templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must fetch /dear-diary/release.json");
+assert.ok(templateSrc.includes("DEAR_DIARY_DOWNLOADS_PATH"), "Template must fetch the manual catalog rather than the held feed");
+assert.ok(!templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must not read the held automatic feed");
+assert.ok(templateSrc.includes("Automatic updates to this version remain on hold"), "Manual release must explain update hold");
+assert.ok(nextConfigSrc.includes('"/dear-diary/downloads.json"'), "next.config.ts must configure the manual catalog");
 assert.ok(templateSrc.includes("DEAR_DIARY_GITHUB_RELEASES_URL"), "Template must include secondary GitHub Releases link");
 
 // Check sync script runs --help cleanly
@@ -192,5 +262,7 @@ const helpOut = execFileSync("node", [path.join(root, "scripts/sync-dear-diary-r
   encoding: "utf8",
 });
 assert.ok(helpOut.includes("sync-dear-diary-release.mjs"), "sync script --help should print usage");
+assert.ok(helpOut.includes("public/dear-diary/downloads.json"), "sync script defaults to the manual catalogue");
+assert.throws(() => execFileSync("node", [path.join(root, "scripts/sync-dear-diary-release.mjs"), "--output", "public/dear-diary/release.json", "--dry-run"], { stdio: "pipe", encoding: "utf8" }), /Automatic updater activation is held/);
 
 console.log("Dear Diary release manifest, sync helper, headers, and template checks passed.");
