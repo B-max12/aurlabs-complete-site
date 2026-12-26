@@ -53,12 +53,19 @@ assert.deepEqual(DEAR_DIARY_RELEASE, manifest);
 assert.equal(DEAR_DIARY_RELEASE_PATH, "/dear-diary/release.json");
 assert.equal(DEAR_DIARY_DOWNLOADS_PATH, "/dear-diary/downloads.json");
 const updateFeed = JSON.parse(fs.readFileSync(path.join(root, "public/dear-diary/release.json"), "utf8"));
-assert.equal(updateFeed.versionName, "6.0.8", "automatic updater feed remains pinned while rollout is held");
-assert.equal(updateFeed.versionCode, 14);
-assert.equal(updateFeed.sha256, "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2");
-assert.equal(updateFeed.apkUrl, "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk");
-assert.notEqual(manifest.apkUrl, updateFeed.apkUrl);
-assert.ok(manifest.versionCode > updateFeed.versionCode);
+assert.equal(updateFeed.versionName, "7.0.1", "explicitly enabled testing release");
+assert.equal(updateFeed.versionCode, 17);
+assert.equal(updateFeed.sha256, "9830ed6df7937393dd4c41ddbb119d0ed0b7b25fa0b9529075cf6b2aa6a56aeb");
+assert.equal(updateFeed.apkUrl, "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-universal.apk");
+assert.equal(updateFeed.signingCertSha256, "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635");
+assert.equal(updateFeed.packageId, manifest.packageId);
+assert.equal(updateFeed.minAndroidSdk, manifest.minAndroidSdk);
+assert.equal(updateFeed.sizeBytes, manifest.sizeBytes);
+assert.equal(isValidDearDiaryRelease(updateFeed), true);
+assert.deepEqual(updateFeed.artifacts, manifest.artifacts, "all four updater APK artifacts match manual catalogue");
+assert.deepEqual(Object.values(updateFeed.artifacts).map((a) => a.versionCode), [17, 2017, 1017, 4017]);
+assert.equal(updateFeed.packages, undefined, "updater feed must omit non-APK downloads");
+assert.ok(updateFeed.changelog.includes("decline another same-version"), "updater copy warns against repeat cross-ABI changes");
 assert.equal(DEAR_DIARY_GITHUB_RELEASES_URL, "https://github.com/B-max12/dear_diary/releases/latest");
 assert.equal(isValidDearDiaryRelease(manifest), true);
 assert.equal(isValidDearDiaryRelease({ ...manifest, packageId: "com.evil.app" }), false);
@@ -251,9 +258,11 @@ assert.ok(nextConfigSrc.includes("public, max-age=300"), "next.config.ts must se
 // Check product-templates.tsx wiring
 const templateSrc = fs.readFileSync(path.join(root, "app/product-templates.tsx"), "utf8");
 assert.ok(templateSrc.includes("Download Dear Diary for Android"), "Primary CTA button text must be present");
-assert.ok(templateSrc.includes("DEAR_DIARY_DOWNLOADS_PATH"), "Template must fetch the manual catalog rather than the held feed");
-assert.ok(!templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must not read the held automatic feed");
-assert.ok(templateSrc.includes("Automatic updates to this version remain on hold"), "Manual release must explain update hold");
+assert.ok(templateSrc.includes("DEAR_DIARY_DOWNLOADS_PATH"), "Template must fetch the manual catalog rather than the auto-update feed");
+assert.ok(!templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must not read the separate automatic feed");
+assert.ok(templateSrc.includes("In-app update testing:"), "Page must explain test rollout");
+assert.ok(templateSrc.includes("do not accept another same-version or cross-ABI suggestion"), "Page must warn about same-version cross-ABI suggestions");
+assert.ok(templateSrc.includes('ext === ".aab" ? "Download AAB"'), "Android developer bundle must not be mislabeled as APK");
 assert.ok(nextConfigSrc.includes('"/dear-diary/downloads.json"'), "next.config.ts must configure the manual catalog");
 assert.ok(templateSrc.includes("DEAR_DIARY_GITHUB_RELEASES_URL"), "Template must include secondary GitHub Releases link");
 
@@ -263,6 +272,6 @@ const helpOut = execFileSync("node", [path.join(root, "scripts/sync-dear-diary-r
 });
 assert.ok(helpOut.includes("sync-dear-diary-release.mjs"), "sync script --help should print usage");
 assert.ok(helpOut.includes("public/dear-diary/downloads.json"), "sync script defaults to the manual catalogue");
-assert.throws(() => execFileSync("node", [path.join(root, "scripts/sync-dear-diary-release.mjs"), "--output", "public/dear-diary/release.json", "--dry-run"], { stdio: "pipe", encoding: "utf8" }), /Automatic updater activation is held/);
+assert.throws(() => execFileSync("node", [path.join(root, "scripts/sync-dear-diary-release.mjs"), "--output", "public/dear-diary/release.json", "--dry-run"], { stdio: "pipe", encoding: "utf8" }), /Automatic updater promotion requires an explicit reviewed change/);
 
 console.log("Dear Diary release manifest, sync helper, headers, and template checks passed.");

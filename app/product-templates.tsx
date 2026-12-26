@@ -194,12 +194,13 @@ function DearDiaryHeroDownloadBlock({
         </p>
 
         <p className="dd-checksum-hint">
-          <strong>Manual downloads only:</strong> v{release.versionName} is available below.
-          Automatic updates to this version remain on hold pending compatibility testing.
+          <strong>In-app update testing:</strong> v{release.versionName} is available through the update feed and manual downloads.
+          Installation is optional; this release has not been independently tested on your device.
+          If you already have v{release.versionName}, do not accept another same-version or cross-ABI suggestion.
           The Universal APK above is for fresh installs or compatible existing Universal builds.
           Existing Android users: export and verify a separate journal and media backup, then keep the
-          same signing identity and APK architecture. If the update is rejected, do not uninstall
-          the app or clear its data.
+          same signing identity and APK architecture. Older clients may require a manual download of
+          the matching APK. If the update is rejected, do not uninstall the app or clear its data.
           See <a href="#downloads">all packages</a> or{" "}
           <a href={DEAR_DIARY_GITHUB_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">older releases</a>.
         </p>
@@ -578,7 +579,7 @@ function ProductOverviewAndDownloads({
     if (product.slug !== "dear-diary") return item;
     const question = item.q.trim().toLowerCase();
     if (question === "how do i update safely?" || question === "how does dear diary check for android updates?") {
-      return { ...item, a: "The current website packages are for manual downloads. Automatic updates to this release remain on hold. Export and verify a separate journal and media backup first; keep the same signing identity and Android APK architecture. If installation rejects the update, never uninstall or clear app data to force it." };
+      return { ...item, a: "The v7.0.1 in-app update feed is enabled for testing; installation is optional and real-device migration has not been independently verified. If you already have v7.0.1, decline another same-version or cross-ABI suggestion. Export and verify a separate journal and media backup first; keep the same signing identity and Android APK architecture. Older split-ABI clients or clients without native installer support may need the corresponding manual APK. Never uninstall or clear app data to force an update." };
     }
     if (question === "which android build should i choose?" || question === "which package should i download?") {
       return { ...item, a: "For a fresh Android installation, choose Universal or a supported architecture. Existing users should keep the same ABI and signing identity. Android AAB and unsigned iOS IPA are developer artifacts, not direct consumer installs. macOS builds target Apple Silicon; archived releases remain on GitHub." };
@@ -685,7 +686,7 @@ function ProductOverviewAndDownloads({
                   (<code>arm64-v8a</code>, <code>armeabi-v7a</code> or <code>x86_64</code>).
                   A Universal APK can have a lower Android build number, even when its displayed version is newer.
                   Before upgrading, export and verify journal and media backups; never uninstall or clear data to force an update.
-                  Use a manual same-track upgrade for this release; automatic updates to it remain on hold. Archived packages are available on{" "}
+                  The v7.0.1 update feed is enabled for testing. Decline same-version or cross-ABI suggestions; use the matching manual APK when the older app cannot update itself. Archived packages are available on{" "}
                   <a
                     href={DEAR_DIARY_GITHUB_ARCHIVE_URL}
                     target="_blank"
@@ -781,7 +782,7 @@ function ProductOverviewAndDownloads({
                   >
                     <Download size={16} />
                     {product.slug === "dear-diary" && release.platform === "Android"
-                      ? "Download APK"
+                      ? (ext === ".aab" ? "Download AAB" : "Download APK")
                       : "Download free"}
                   </a>
                 </div>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Syncs Dear Diary's latest GitHub Release into the manual-download catalogue `public/dear-diary/downloads.json`.
- * The separate automatic-update feed is held until device/ABI verification.
+ * The separate automatic-update feed is only promoted in an explicitly reviewed change.
  *
  * Usage:
  *   node scripts/sync-dear-diary-release.mjs
@@ -631,7 +631,7 @@ async function getCompleteReleaseMetadata(release, manifest, existing) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (opts.output === HELD_UPDATE_FEED) throw new Error("Automatic updater activation is held. Use the manual downloads catalogue; do not write release.json.");
+  if (opts.output === HELD_UPDATE_FEED) throw new Error("Automatic updater promotion requires an explicit reviewed change. Use the manual downloads catalogue; do not write release.json.");
   const existing = fs.existsSync(opts.output)
     ? JSON.parse(fs.readFileSync(opts.output, "utf8"))
     : null;

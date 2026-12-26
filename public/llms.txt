@@ -5,7 +5,7 @@
 ## Flagship Software
 - [Dear Diary](https://aurlabs.online/dear-diary): Offline-first private Android journal with 6 handcrafted visual themes, Gratitude Jar, BunBun Study Buddy, and optional encrypted Google Drive backups.
 - [Dear Diary Manual Download Catalog](https://aurlabs.online/dear-diary/downloads.json): Latest manually available release, all platform packages, Android ABI metadata, exact GitHub URLs and SHA-256 checksums.
-- [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Separate Android automatic-update feed, held at v6.0.8 while manual v7.0.1 downloads are available pending device compatibility testing. Do not uninstall or clear journal data to force an upgrade.
+- [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Separate Android automatic-update feed, enabled for v7.0.1 testing. Installation is optional; real-device migration remains unverified. Decline same-version or cross-ABI suggestions; older clients may need their matching manual APK. Verify journal and media backups, signing and architecture before updating. Never uninstall or clear journal data to force an upgrade.
 - [GrabIt](https://aurlabs.online/grabit): Free desktop download manager and media utility built for fast, dependable everyday file handling.
 - [Cleora](https://aurlabs.online/cleora): Free desktop utility from Aur Labs focused on clean local file workflows without telemetry or subscriptions.
 - [Mystique](https://aurlabs.online/mystique): Linux desktop theming and workspace studio designed for reproducible GNOME Wayland customization.
