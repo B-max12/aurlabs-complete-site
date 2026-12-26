@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Syncs Dear Diary's latest GitHub Release into `public/dear-diary/release.json`.
+ * Syncs Dear Diary's latest GitHub Release into the manual-download catalogue `public/dear-diary/downloads.json`.
+ * The separate automatic-update feed is held until device/ABI verification.
  *
  * Usage:
  *   node scripts/sync-dear-diary-release.mjs
@@ -30,7 +31,8 @@ const TRUSTED_DOWNLOAD_HOSTS = new Set([
   "release-assets.githubusercontent.com",
   "aurlabs.online",
 ]);
-const DEFAULT_OUTPUT = path.resolve(process.cwd(), "public/dear-diary/release.json");
+const DEFAULT_OUTPUT = path.resolve(process.cwd(), "public/dear-diary/downloads.json");
+const HELD_UPDATE_FEED = path.resolve(process.cwd(), "public/dear-diary/release.json");
 const DEFAULT_CURATED_CHANGELOG =
   "6 handcrafted UI themes (Classic, Storybook, Typewriter, Ethereal Glass, Jade Serenity, My World), BunBun Study Buddy, enhanced Gratitude Jar animations, full lossless E2EE & Google Drive backup, and reliable background reminders.";
 
@@ -65,11 +67,11 @@ function parseArgs(argv) {
 Options:
   --tag <vX.Y.Z>         Fetch a specific GitHub release tag (default: latest)
   --apk <path>           Inspect an already-downloaded local universal APK
-  --changelog <text>     Override the changelog string in release.json
+  --changelog <text>     Override the changelog string in downloads.json
   --version-code <int>   Override versionCode if needed
   --signing-cert <hex>   Override signingCertSha256 (64 lowercase hex chars)
   --min-sdk <int>        Override minAndroidSdk (default: read from APK manifest)
-  --output <path>        Output path (default: public/dear-diary/release.json)
+  --output <path>        Output path (default: public/dear-diary/downloads.json)
   --dry-run              Validate and print manifest without writing
 `);
       process.exit(0);
@@ -629,6 +631,7 @@ async function getCompleteReleaseMetadata(release, manifest, existing) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.output === HELD_UPDATE_FEED) throw new Error("Automatic updater activation is held. Use the manual downloads catalogue; do not write release.json.");
   const existing = fs.existsSync(opts.output)
     ? JSON.parse(fs.readFileSync(opts.output, "utf8"))
     : null;
