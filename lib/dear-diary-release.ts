@@ -1,4 +1,4 @@
-import releaseJson from "../public/dear-diary/release.json" with { type: "json" };
+import releaseJson from "../public/dear-diary/downloads.json" with { type: "json" };
 import type { Product, Release } from "./content";
 
 export const DEAR_DIARY_ABIS = ["universal", "arm64-v8a", "armeabi-v7a", "x86_64"] as const;
@@ -36,7 +36,9 @@ export type DearDiaryReleaseManifest = {
   releaseDate?: string;
 };
 
+// The mobile auto-updater reads release.json; the manual website catalog is deliberately separate.
 export const DEAR_DIARY_RELEASE_PATH = "/dear-diary/release.json";
+export const DEAR_DIARY_DOWNLOADS_PATH = "/dear-diary/downloads.json";
 export const DEAR_DIARY_GITHUB_RELEASES_URL =
   "https://github.com/B-max12/dear_diary/releases/latest";
 export const DEAR_DIARY_GITHUB_ARCHIVE_URL = "https://github.com/B-max12/dear_diary/releases";
@@ -127,7 +129,7 @@ export function isValidDearDiaryRelease(
 }
 
 export const DEAR_DIARY_RELEASE: DearDiaryReleaseManifest = (() => {
-  if (!isValidDearDiaryRelease(releaseJson)) throw new Error("Invalid checked-in Dear Diary release manifest");
+  if (!isValidDearDiaryRelease(releaseJson)) throw new Error("Invalid checked-in Dear Diary manual download catalogue");
   return releaseJson;
 })();
 
@@ -201,9 +203,9 @@ export function buildDearDiaryAndroidRelease(
 }
 
 /**
- * Keeps Dear Diary's public product record synchronized with `/dear-diary/release.json`
- * so the download button, version badge, changelog, file size, and SHA-256 never drift
- * out of sync with the in-app updater.
+ * Keeps Dear Diary's public manual-download catalogue synchronized with
+ * `/dear-diary/downloads.json`. The independent automatic-update feed
+ * `/dear-diary/release.json` remains pinned while device testing is pending.
  */
 export function syncDearDiaryProduct(
   product: Product,
