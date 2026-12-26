@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const releasePath = path.join(root, "public/dear-diary/release.json");
-assert.equal(fs.existsSync(releasePath), true, "public/dear-diary/release.json must exist");
+const releasePath = path.join(root, "public/dear-diary/downloads.json");
+assert.equal(fs.existsSync(releasePath), true, "public/dear-diary/downloads.json must exist");
 
 const rawReleaseText = fs.readFileSync(releasePath, "utf8");
-assert.equal(/<[A-Z0-9_]+>|PLACEHOLDER|TODO/i.test(rawReleaseText), false, "release.json must not contain placeholders");
+assert.equal(/<[A-Z0-9_]+>|PLACEHOLDER|TODO/i.test(rawReleaseText), false, "downloads.json must not contain placeholders");
 
 const manifest = JSON.parse(rawReleaseText);
 
@@ -40,6 +40,7 @@ assert.ok(manifest.changelog.trim().length >= 20, "changelog must be descriptive
 const {
   DEAR_DIARY_RELEASE,
   DEAR_DIARY_RELEASE_PATH,
+  DEAR_DIARY_DOWNLOADS_PATH,
   DEAR_DIARY_GITHUB_RELEASES_URL,
   DEAR_DIARY_HIGHLIGHTS,
   isValidDearDiaryRelease,
@@ -50,6 +51,14 @@ const {
 
 assert.deepEqual(DEAR_DIARY_RELEASE, manifest);
 assert.equal(DEAR_DIARY_RELEASE_PATH, "/dear-diary/release.json");
+assert.equal(DEAR_DIARY_DOWNLOADS_PATH, "/dear-diary/downloads.json");
+const updateFeed = JSON.parse(fs.readFileSync(path.join(root, "public/dear-diary/release.json"), "utf8"));
+assert.equal(updateFeed.versionName, "6.0.8", "automatic updater feed remains pinned while rollout is held");
+assert.equal(updateFeed.versionCode, 14);
+assert.equal(updateFeed.sha256, "6b762f28f5f0f6146277f594ad520f91c9a65010281c7eae48a8fab7d0960ed2");
+assert.equal(updateFeed.apkUrl, "https://github.com/B-max12/dear_diary/releases/download/v6.0.8/dear-diary-v6.0.8-android-universal.apk");
+assert.notEqual(manifest.apkUrl, updateFeed.apkUrl);
+assert.ok(manifest.versionCode > updateFeed.versionCode);
 assert.equal(DEAR_DIARY_GITHUB_RELEASES_URL, "https://github.com/B-max12/dear_diary/releases/latest");
 assert.equal(isValidDearDiaryRelease(manifest), true);
 assert.equal(isValidDearDiaryRelease({ ...manifest, packageId: "com.evil.app" }), false);
@@ -242,7 +251,10 @@ assert.ok(nextConfigSrc.includes("public, max-age=300"), "next.config.ts must se
 // Check product-templates.tsx wiring
 const templateSrc = fs.readFileSync(path.join(root, "app/product-templates.tsx"), "utf8");
 assert.ok(templateSrc.includes("Download Dear Diary for Android"), "Primary CTA button text must be present");
-assert.ok(templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must fetch /dear-diary/release.json");
+assert.ok(templateSrc.includes("DEAR_DIARY_DOWNLOADS_PATH"), "Template must fetch the manual catalog rather than the held feed");
+assert.ok(!templateSrc.includes("DEAR_DIARY_RELEASE_PATH"), "Template must not read the held automatic feed");
+assert.ok(templateSrc.includes("Automatic updates to this version remain on hold"), "Manual release must explain update hold");
+assert.ok(nextConfigSrc.includes('"/dear-diary/downloads.json"'), "next.config.ts must configure the manual catalog");
 assert.ok(templateSrc.includes("DEAR_DIARY_GITHUB_RELEASES_URL"), "Template must include secondary GitHub Releases link");
 
 // Check sync script runs --help cleanly
@@ -250,5 +262,7 @@ const helpOut = execFileSync("node", [path.join(root, "scripts/sync-dear-diary-r
   encoding: "utf8",
 });
 assert.ok(helpOut.includes("sync-dear-diary-release.mjs"), "sync script --help should print usage");
+assert.ok(helpOut.includes("public/dear-diary/downloads.json"), "sync script defaults to the manual catalogue");
+assert.throws(() => execFileSync("node", [path.join(root, "scripts/sync-dear-diary-release.mjs"), "--output", "public/dear-diary/release.json", "--dry-run"], { stdio: "pipe", encoding: "utf8" }), /Automatic updater activation is held/);
 
 console.log("Dear Diary release manifest, sync helper, headers, and template checks passed.");
