@@ -800,7 +800,7 @@ function ProductOverviewAndDownloads({
     if (product.slug !== "dear-diary") return item;
     const question = item.q.trim().toLowerCase();
     if (question === "how do i update safely?" || question === "how does dear diary check for android updates?") {
-      return { ...item, a: "The v7.0.1 in-app update feed is enabled for testing; installation is optional and real-device migration has not been independently verified. If you already have v7.0.1, decline another same-version or cross-ABI suggestion. Export and verify a separate journal and media backup first; keep the same signing identity and Android APK architecture. Older split-ABI clients or clients without native installer support may need the corresponding manual APK. Never uninstall or clear app data to force an update." };
+      return { ...item, a: `The v${DEAR_DIARY_RELEASE.versionName} in-app update feed is enabled; installation is optional. If you already have v${DEAR_DIARY_RELEASE.versionName}, decline another same-version or cross-ABI suggestion. Export and verify a separate journal and media backup first; keep the same signing identity and Android APK architecture. Older split-ABI clients or clients without native installer support may need the corresponding manual APK. Never uninstall or clear app data to force an update.` };
     }
     if (question === "which android build should i choose?" || question === "which package should i download?") {
       return { ...item, a: "For a fresh Android installation, choose Universal or a supported architecture. Existing users should keep the same ABI and signing identity. Android AAB and unsigned iOS IPA are developer artifacts, not direct consumer installs. macOS builds target Apple Silicon; archived releases remain on GitHub." };
@@ -907,7 +907,7 @@ function ProductOverviewAndDownloads({
                   (<code>arm64-v8a</code>, <code>armeabi-v7a</code> or <code>x86_64</code>).
                   A Universal APK can have a lower Android build number, even when its displayed version is newer.
                   Before upgrading, export and verify journal and media backups; never uninstall or clear data to force an update.
-                  The v7.0.1 update feed is enabled for testing. Decline same-version or cross-ABI suggestions; use the matching manual APK when the older app cannot update itself. Archived packages are available on{" "}
+                  The v{DEAR_DIARY_RELEASE.versionName} update feed is enabled. Decline same-version or cross-ABI suggestions; use the matching manual APK when the older app cannot update itself. Archived packages are available on{" "}
                   <a
                     href={DEAR_DIARY_GITHUB_ARCHIVE_URL}
                     target="_blank"

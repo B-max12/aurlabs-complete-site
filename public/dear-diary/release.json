@@ -1,41 +1,41 @@
 {
   "packageId": "com.yourname.deardiary",
-  "versionName": "7.0.1",
-  "versionCode": 17,
-  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-universal.apk",
-  "sha256": "9830ed6df7937393dd4c41ddbb119d0ed0b7b25fa0b9529075cf6b2aa6a56aeb",
-  "sizeBytes": 183853346,
+  "versionName": "8.0.0",
+  "versionCode": 19,
+  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-universal.apk",
+  "sha256": "430121e0ead349029b66c54c07d4dbfa07b0b6928f6e22819aad91a55cd06291",
+  "sizeBytes": 183853466,
   "signingCertSha256": "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635",
   "minAndroidSdk": 26,
-  "changelog": "Android update compatibility and integrity hardening: native signing checks and matching ABI downloads, streaming APK verification and explicit installation confirmation. Includes one-tap BunBun shortcuts, Classic-only Theme Mode, Safina composer improvements and sculpted Wax Studio seals with Custom Sign. Update testing: confirm a verified journal and media backup and matching signing identity and APK architecture before installing. If already on v7.0.1, decline another same-version APK suggestion. Never uninstall or clear data to force an update.",
+  "changelog": "Dear Diary v8.0.0 — complete multi-platform milestone release with verified multi-ABI Android in-app updater, 6 handcrafted Sanctuary UIs, Wax Seal Studio, Gratitude Jar, BunBun Study Buddy, and instant Safina.",
   "artifacts": {
     "universal": {
       "abi": "universal",
-      "versionCode": 17,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-universal.apk",
-      "sha256": "9830ed6df7937393dd4c41ddbb119d0ed0b7b25fa0b9529075cf6b2aa6a56aeb",
-      "sizeBytes": 183853346
+      "versionCode": 19,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-universal.apk",
+      "sha256": "430121e0ead349029b66c54c07d4dbfa07b0b6928f6e22819aad91a55cd06291",
+      "sizeBytes": 183853466
     },
     "arm64-v8a": {
       "abi": "arm64-v8a",
-      "versionCode": 2017,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-arm64-v8a.apk",
-      "sha256": "8ffbb8fa0cb58b4dbf3236f368833b313b5778a30d3e678918ef92ed21afc9af",
-      "sizeBytes": 120540559
+      "versionCode": 2019,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-arm64-v8a.apk",
+      "sha256": "1442fe2c1c16aa79e958cb6dea2547baed6d670e80b628f332b4cf2eee93831f",
+      "sizeBytes": 120540683
     },
     "armeabi-v7a": {
       "abi": "armeabi-v7a",
-      "versionCode": 1017,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-armeabi-v7a.apk",
-      "sha256": "fa42b520e56d882a519a75fa8a3d257ae9b9ceeb30d720f5f8d4927c7489c71c",
-      "sizeBytes": 119777237
+      "versionCode": 1019,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-armeabi-v7a.apk",
+      "sha256": "59289894186e34fd526b538dd60917d5a4c5203fb5adb0794bf6aa849e4fc12d",
+      "sizeBytes": 119777357
     },
     "x86_64": {
       "abi": "x86_64",
-      "versionCode": 4017,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v7.0.1/dear-diary-v7.0.1-android-x86_64.apk",
-      "sha256": "8ccf38b33066bd0aa065e563d40907f456be43d1927ccf7d4da92cecaae81b69",
-      "sizeBytes": 122019360
+      "versionCode": 4019,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-x86_64.apk",
+      "sha256": "49af6557fb78106b0a6618ade3eba781d200e93885f0ebe41db894b1d21d7c4a",
+      "sizeBytes": 122019484
     }
   }
 }
