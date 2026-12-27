@@ -3359,9 +3359,13 @@ html[data-theme="dark"] .public-site .cleora-os-title svg {
   color: #e4ba64;
 }
 .public-site .cleora-os-meta {
+  display: block;
   font-size: 11.5px;
   color: var(--muted);
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .public-site .cleora-os-meta code {
   font-size: 11px;

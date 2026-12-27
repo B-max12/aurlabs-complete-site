@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Bell,
@@ -109,6 +109,14 @@ function useDetectedPlatform(product: Product) {
   const [platform, setPlatform] = useState(
     product.releases[0]?.platform || product.platforms[0] || ""
   );
+  const userSelectedRef = useRef(false);
+  const availableKey = [
+    ...new Set([...product.releases.map((r) => r.platform), ...product.platforms]),
+  ].join("|");
+
+  useEffect(() => {
+    userSelectedRef.current = false;
+  }, [product.id]);
 
   useEffect(() => {
     const ua = navigator.userAgent;
@@ -124,12 +132,17 @@ function useDetectedPlatform(product: Product) {
               ? "Linux"
               : "";
     setDetected(os);
-    if (os && (product.releases.some((r) => r.platform === os) || product.platforms.includes(os))) {
+    if (!userSelectedRef.current && os && availableKey.split("|").includes(os)) {
       setPlatform(os);
     }
-  }, [product.id, product.platforms, product.releases]);
+  }, [product.id, availableKey]);
 
-  return { detected, platform, setPlatform };
+  const selectPlatform = useCallback((next: string) => {
+    userSelectedRef.current = true;
+    setPlatform(next);
+  }, []);
+
+  return { detected, platform, setPlatform: selectPlatform };
 }
 
 function useCleoraRelease(enabled: boolean): CleoraReleaseManifest {
@@ -242,7 +255,7 @@ function CleoraHeroDownloadBlock({
                   <Download size={14} aria-hidden="true" />
                   <strong>{meta.shortLabel}</strong>
                 </span>
-                <span className="cleora-os-meta">
+                <span className="cleora-os-meta" title={artifact.name}>
                   {formatCleoraSizeMb(artifact.size_bytes)} · <code>{artifact.name}</code>
                 </span>
               </a>
@@ -1137,7 +1150,10 @@ export function DesktopSoftwareTemplate({
 }) {
   const isCleora = product.slug === "cleora";
   const cleoraRelease = useCleoraRelease(isCleora);
-  const activeProduct = isCleora ? syncCleoraProduct(product, cleoraRelease) : product;
+  const activeProduct = useMemo(
+    () => (isCleora ? syncCleoraProduct(product, cleoraRelease) : product),
+    [isCleora, product, cleoraRelease]
+  );
   const { detected, platform, setPlatform } = useDetectedPlatform(activeProduct);
   const { copiedKey, copy } = useClipboard();
 
@@ -1219,9 +1235,10 @@ export function MobileAppTemplate({
 }) {
   const isDearDiary = product.slug === "dear-diary";
   const dearDiaryRelease = useDearDiaryRelease(isDearDiary);
-  const activeProduct = isDearDiary
-    ? syncDearDiaryProduct(product, dearDiaryRelease)
-    : product;
+  const activeProduct = useMemo(
+    () => (isDearDiary ? syncDearDiaryProduct(product, dearDiaryRelease) : product),
+    [isDearDiary, product, dearDiaryRelease]
+  );
   const { detected, platform, setPlatform } = useDetectedPlatform(activeProduct);
   const { copiedKey, copy } = useClipboard();
   const androidIdx = latestReleaseIndex(activeProduct, "Android");

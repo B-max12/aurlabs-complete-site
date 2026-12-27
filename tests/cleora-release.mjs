@@ -197,6 +197,10 @@ assert.ok(
   templateSrc.includes("CLEORA_SUPPORT_EMAIL"),
   "Template must include support email link"
 );
+assert.ok(
+  templateSrc.includes("userSelectedRef"),
+  "useDetectedPlatform must not reset manual platform tab clicks on re-render"
+);
 
 // Verify update script --help works
 const helpOut = execFileSync("node", [path.join(root, "scripts/update-cleora-release.mjs"), "--help"], {
