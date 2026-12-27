@@ -89,6 +89,7 @@
 | Endpoint | Purpose |
 | :--- | :--- |
 | `GET /dear-diary/release.json` | Verified Android in-app update manifest (`application/json; charset=utf-8`, `max-age=300`) |
+| `GET /cleora/release.json` | Verified Cleora desktop auto-update manifest for Linux, Windows & macOS (`max-age=300, must-revalidate`) |
 | `GET /sitemap.xml` · `GET /robots.txt` | Dynamic XML sitemap (`100%` `lastmod`, drafts excluded) & AI-search-friendly `robots.txt` |
 | `GET /feed.xml` · `GET /feed.json` | Syndicated **RSS 2.0** and **JSON Feed 1.1** across Journal, Research, and Columns |
 | `GET /llms.txt` | v2-validated Markdown map for AI coding agents (`text/markdown; charset=utf-8`) |
@@ -182,10 +183,14 @@ pnpm build && pnpm start
 
 ## 🔄 Release Sync
 
-Updating `aurlabs.online` for a new **Dear Diary** Android release takes **one command**:
+Updating `aurlabs.online` for a new **Dear Diary** or **Cleora** release takes **one command**:
 
 ```bash
+# Dear Diary (Android) -> public/dear-diary/release.json
 pnpm run sync:dear-diary
+
+# Cleora (Linux / Windows / macOS) -> public/cleora/release.json
+pnpm run sync:cleora
 ```
 
 **What [`scripts/sync-dear-diary-release.mjs`](scripts/sync-dear-diary-release.mjs) verifies automatically (zero Android SDK dependencies required):**
@@ -211,6 +216,7 @@ node tests/security-and-features.mjs
 node tests/editorial-columns-and-draft-service.mjs
 node tests/discovery.mjs
 node tests/dear-diary-release.mjs
+node tests/cleora-release.mjs
 node tests/seo-audit-fixes.mjs
 
 # Verify production build

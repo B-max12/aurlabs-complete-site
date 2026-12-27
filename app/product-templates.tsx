@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Bell,
+  Bug,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -15,6 +16,7 @@ import {
   FileText,
   Heart,
   Lock,
+  Mail,
   Monitor,
   Plus,
   Share2,
@@ -47,6 +49,21 @@ import {
   syncDearDiaryProduct,
   type DearDiaryReleaseManifest,
 } from "@/lib/dear-diary-release";
+import {
+  CLEORA_GITHUB_ISSUES_URL,
+  CLEORA_GITHUB_RELEASES_URL,
+  CLEORA_RELEASE,
+  CLEORA_RELEASE_PATH,
+  CLEORA_SUPPORT_EMAIL,
+  cleoraPlatformMeta,
+  formatCleoraPublishedDate,
+  formatCleoraSizeMb,
+  isValidCleoraRelease,
+  orderedCleoraArtifacts,
+  pickCleoraArtifactForOs,
+  syncCleoraProduct,
+  type CleoraReleaseManifest,
+} from "@/lib/cleora-release";
 import { parseFaq } from "@/lib/seo";
 import { ProductVisual } from "./visuals";
 import { MediaImage } from "./media-image";
@@ -113,6 +130,197 @@ function useDetectedPlatform(product: Product) {
   }, [product.id, product.platforms, product.releases]);
 
   return { detected, platform, setPlatform };
+}
+
+function useCleoraRelease(enabled: boolean): CleoraReleaseManifest {
+  const [manifest, setManifest] = useState<CleoraReleaseManifest>(CLEORA_RELEASE);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    fetch(CLEORA_RELEASE_PATH, { headers: { Accept: "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && isValidCleoraRelease(data)) {
+          setManifest(data);
+        }
+      })
+      .catch(() => {
+        /* keep build-time verified release.json fallback */
+      });
+    return () => {
+      active = false;
+    };
+  }, [enabled]);
+
+  return manifest;
+}
+
+function CleoraHeroDownloadBlock({
+  product,
+  release,
+  detected,
+  copiedKey,
+  copy,
+}: {
+  product: Product;
+  release: CleoraReleaseManifest;
+  detected: string;
+  copiedKey: string;
+  copy: (value: string, key?: string) => void;
+}) {
+  const githubRepo = resolveProductGitHubRepo(product);
+  const artifacts = orderedCleoraArtifacts(release);
+  const primary = pickCleoraArtifactForOs(detected, release);
+  const primaryMeta = primary ? cleoraPlatformMeta(primary.key) : null;
+  const publishedDate = formatCleoraPublishedDate(release.published_at);
+
+  return (
+    <div className="pl-cta-wrap">
+      <div className="pl-cta">
+        {primary && primaryMeta ? (
+          <a
+            href={primary.artifact.url}
+            rel="noopener noreferrer"
+            className="button orange"
+          >
+            <Download size={18} />
+            Download Cleora for {primaryMeta.os}
+          </a>
+        ) : (
+          <a href="#downloads" className="button orange">
+            <Download size={18} />
+            See Cleora downloads
+          </a>
+        )}
+        <a
+          href={CLEORA_GITHUB_RELEASES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="button light"
+        >
+          <GithubIcon size={18} />
+          GitHub Releases
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        {githubRepo && <GitHubStarButton repo={githubRepo} />}
+      </div>
+
+      <section className="dd-release-panel" aria-label="Latest Cleora desktop release">
+        <div className="dd-release-meta">
+          <span className="dd-version-badge">v{release.version}</span>
+          <span className="dd-meta-chip">
+            Released <time dateTime={release.published_at}>{publishedDate}</time>
+          </span>
+          {primary && (
+            <span className="dd-meta-chip">
+              {formatCleoraSizeMb(primary.artifact.size_bytes)}
+            </span>
+          )}
+          <span className="dd-meta-chip">
+            <ShieldCheck size={13} aria-hidden="true" />
+            100% offline · Verified auto-updates
+          </span>
+        </div>
+
+        <p className="dd-changelog">
+          <strong>What’s new in v{release.version}:</strong> {release.release_notes}
+        </p>
+
+        <div className="cleora-os-grid" aria-label="Direct downloads by operating system">
+          {artifacts.map(({ key, artifact }) => {
+            const meta = cleoraPlatformMeta(key);
+            const isPrimary = primary?.key === key;
+            return (
+              <a
+                key={key}
+                href={artifact.url}
+                rel="noopener noreferrer"
+                className={isPrimary ? "cleora-os-btn primary" : "cleora-os-btn"}
+              >
+                <span className="cleora-os-title">
+                  <Download size={14} aria-hidden="true" />
+                  <strong>{meta.shortLabel}</strong>
+                </span>
+                <span className="cleora-os-meta">
+                  {formatCleoraSizeMb(artifact.size_bytes)} · <code>{artifact.name}</code>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+
+        <details className="dd-checksum-details">
+          <summary>
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>SHA-256 verification checksums ({artifacts.length} builds)</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          <div className="dd-checksum-body">
+            {artifacts.map(({ key, artifact }) => {
+              const meta = cleoraPlatformMeta(key);
+              const copyId = `cleora-sha-${key}`;
+              return (
+                <div key={key} className="dd-checksum-row">
+                  <span className="dd-checksum-label">
+                    {meta.shortLabel} · {artifact.name} ({artifact.size_bytes.toLocaleString("en-US")}{" "}
+                    bytes)
+                  </span>
+                  <button
+                    type="button"
+                    className="dd-checksum-code"
+                    onClick={() => copy(artifact.sha256, copyId)}
+                    aria-label={`Copy SHA-256 checksum for ${artifact.name}`}
+                  >
+                    <span>
+                      {copiedKey === copyId ? "Copied SHA-256 ✓" : artifact.sha256}
+                    </span>
+                    <Copy size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+            <p className="dd-checksum-hint">
+              Synced live with <a href={CLEORA_RELEASE_PATH}>release.json</a> (consumed directly by
+              Cleora’s Rust desktop auto-updater). Looking for <code>.deb</code>, <code>.rpm</code>,{" "}
+              <code>.msi</code>, Homebrew, AUR, or Winget packages? Visit{" "}
+              <a
+                href={CLEORA_GITHUB_RELEASES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub Releases
+              </a>
+              .
+            </p>
+          </div>
+        </details>
+
+        <div className="cleora-community-bar" aria-label="Cleora community and support links">
+          <a
+            href={CLEORA_GITHUB_RELEASES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GithubIcon size={14} />
+            GitHub Releases
+          </a>
+          <a
+            href={CLEORA_GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Bug size={14} aria-hidden="true" />
+            Report an Issue
+          </a>
+          <a href={`mailto:${CLEORA_SUPPORT_EMAIL}`}>
+            <Mail size={14} aria-hidden="true" />
+            {CLEORA_SUPPORT_EMAIL}
+          </a>
+        </div>
+      </section>
+    </div>
+  );
 }
 
 function useDearDiaryRelease(enabled: boolean): DearDiaryReleaseManifest {
@@ -698,6 +906,34 @@ function ProductOverviewAndDownloads({
                 </p>
                 <p><strong>Developer packages:</strong> Android AAB and unsigned iOS IPA are not direct consumer installs.</p>
               </details>
+            ) : product.slug === "cleora" ? (
+              <details className="release-help" style={{ margin: "12px 0" }}>
+                <summary>Which desktop build should I choose?</summary>
+                <p>
+                  <strong>Linux (<code>.AppImage</code>)</strong> — Universal x86_64 AppImage. Make
+                  it executable with <code>chmod +x Cleora_*.AppImage</code> and run directly.
+                  <code>.deb</code>, <code>.rpm</code>, and AUR packages are also published on{" "}
+                  <a
+                    href={CLEORA_GITHUB_RELEASES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Releases
+                  </a>
+                  .
+                </p>
+                <p>
+                  <strong>Windows (<code>-setup.exe</code>)</strong> — Standard x64 Windows
+                  installer (an <code>.msi</code> installer and Winget manifest are also on GitHub
+                  Releases).
+                </p>
+                <p>
+                  <strong>macOS (<code>.dmg</code>)</strong> — Choose <strong>Apple Silicon</strong>{" "}
+                  (<code>aarch64</code>) for M1–M4 Macs or <strong>Intel</strong> (<code>x64</code>
+                  ) for Intel Macs. Cleora verifies updates automatically against{" "}
+                  <code>/cleora/release.json</code>.
+                </p>
+              </details>
             ) : (
               <details className="release-help" style={{ margin: "12px 0" }}>
                 <summary>Not sure which to download?</summary>
@@ -722,10 +958,12 @@ function ProductOverviewAndDownloads({
             {displayedReleases.map(({ release, index }) => {
               const fileName = fileNameOf(release.url);
               const ext = fileExt(release.url);
-              const directHref =
-                product.slug === "dear-diary" && release.platform === "Android"
-                  ? release.url
-                  : downloadHref(product, index);
+              const isDirectManifestDownload =
+                (product.slug === "dear-diary" && release.platform === "Android") ||
+                product.slug === "cleora";
+              const directHref = isDirectManifestDownload
+                ? release.url
+                : downloadHref(product, index);
               return (
                 <div key={index} className="pl-release-card">
                   <div className="pl-release-info">
@@ -778,12 +1016,14 @@ function ProductOverviewAndDownloads({
                   <a
                     href={directHref}
                     className="button dark"
-                    rel={product.slug === "dear-diary" && release.platform === "Android" ? "noopener noreferrer" : "nofollow"}
+                    rel={isDirectManifestDownload ? "noopener noreferrer" : "nofollow"}
                   >
                     <Download size={16} />
                     {product.slug === "dear-diary" && release.platform === "Android"
                       ? (ext === ".aab" ? "Download AAB" : "Download APK")
-                      : "Download free"}
+                      : product.slug === "cleora"
+                        ? `Download ${release.platform}`
+                        : "Download free"}
                   </a>
                 </div>
               );
@@ -895,43 +1135,58 @@ export function DesktopSoftwareTemplate({
   product: Product;
   content?: SiteContent;
 }) {
-  const { detected, platform, setPlatform } = useDetectedPlatform(product);
+  const isCleora = product.slug === "cleora";
+  const cleoraRelease = useCleoraRelease(isCleora);
+  const activeProduct = isCleora ? syncCleoraProduct(product, cleoraRelease) : product;
+  const { detected, platform, setPlatform } = useDetectedPlatform(activeProduct);
   const { copiedKey, copy } = useClipboard();
 
   return (
-    <ProductPageShell product={product} content={content}>
+    <ProductPageShell product={activeProduct} content={content}>
       <section className="pl-hero desktop-hero">
         <div className="pl-hero-content">
           <span className="eyebrow">
             <Monitor size={14} />
             Desktop Software
           </span>
-          <h1>{product.name}</h1>
-          <p className="pl-tagline">{cleanDisplayText(product.tagline)}</p>
-          <p className="pl-description">{cleanDisplayText(product.description.split("\n\n")[0])}</p>
+          <h1>{activeProduct.name}</h1>
+          <p className="pl-tagline">{cleanDisplayText(activeProduct.tagline)}</p>
+          <p className="pl-description">
+            {cleanDisplayText(activeProduct.description.split("\n\n")[0])}
+          </p>
 
-          <PrimaryCtaBlock product={product} detected={detected} platform={platform} />
+          {isCleora ? (
+            <CleoraHeroDownloadBlock
+              product={activeProduct}
+              release={cleoraRelease}
+              detected={detected}
+              copiedKey={copiedKey}
+              copy={copy}
+            />
+          ) : (
+            <PrimaryCtaBlock product={activeProduct} detected={detected} platform={platform} />
+          )}
 
           <div className="pl-platforms">
-            {product.platforms.map((p) => (
+            {activeProduct.platforms.map((p) => (
               <span key={p}>{p}</span>
             ))}
           </div>
         </div>
 
         <div className="pl-hero-showcase">
-          <ProductHeroVisual product={product} />
+          <ProductHeroVisual product={activeProduct} />
         </div>
       </section>
 
       <section className="pl-features" id="features">
         <h2>
-          {product.status === "released"
-            ? `Why ${product.name}?`
-            : `What ${product.name} aims to offer`}
+          {activeProduct.status === "released"
+            ? `Why ${activeProduct.name}?`
+            : `What ${activeProduct.name} aims to offer`}
         </h2>
         <div className="pl-features-grid">
-          {product.features.map((feature, i) => (
+          {activeProduct.features.map((feature, i) => (
             <div key={i} className="pl-feature-card">
               <span className="pl-feature-icon" aria-hidden="true">
                 <Check size={18} />
@@ -943,7 +1198,7 @@ export function DesktopSoftwareTemplate({
       </section>
 
       <ProductOverviewAndDownloads
-        product={product}
+        product={activeProduct}
         content={content}
         platform={platform}
         setPlatform={setPlatform}

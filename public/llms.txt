@@ -7,7 +7,8 @@
 - [Dear Diary Manual Download Catalog](https://aurlabs.online/dear-diary/downloads.json): Latest manually available release, all platform packages, Android ABI metadata, exact GitHub URLs and SHA-256 checksums.
 - [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Separate Android automatic-update feed, enabled for v7.0.1 testing. Installation is optional; real-device migration remains unverified. Decline same-version or cross-ABI suggestions; older clients may need their matching manual APK. Verify journal and media backups, signing and architecture before updating. Never uninstall or clear journal data to force an upgrade.
 - [GrabIt](https://aurlabs.online/grabit): Free desktop download manager and media utility built for fast, dependable everyday file handling.
-- [Cleora](https://aurlabs.online/cleora): Free desktop utility from Aur Labs focused on clean local file workflows without telemetry or subscriptions.
+- [Cleora](https://aurlabs.online/cleora): Free offline desktop storage intelligence, lossless compression, and safe disk cleanup utility for Linux, Windows, and macOS.
+- [Cleora Update Manifest](https://aurlabs.online/cleora/release.json): Machine-readable desktop auto-updater manifest (version, release notes, Linux/Windows/macOS download URLs, SHA-256 checksums, and exact byte sizes).
 - [Mystique](https://aurlabs.online/mystique): Linux desktop theming and workspace studio designed for reproducible GNOME Wayland customization.
 - [All Aur Labs Products](https://aurlabs.online/products): Full catalogue of desktop, mobile, and CLI tools from Aur Labs with platform filters and SHA-256 verification.
 - [Discovery](https://aurlabs.online/discovery): Curated directory of useful open-source tools by independent creators with links to official GitHub repositories.

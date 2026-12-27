@@ -1,0 +1,32 @@
+{
+  "version": "0.4.0",
+  "release_url": "https://aurlabs.online/cleora",
+  "release_notes": "Allocated-block hardlink-deduplicating scanner, Liquid-Glass Storage Map with 3D Layer Trail, safe Git Worktrees inspector with 1-click Freeze, mini disk-meter tray popover, and verified auto-updates.",
+  "published_at": "2026-12-27T04:14:42Z",
+  "artifacts": {
+    "linux-x86_64": {
+      "name": "Cleora_0.4.0_amd64.AppImage",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_amd64.AppImage",
+      "sha256": "467717b51f2051e9efa0f161e6f463389889f984cf8aa0797de088e9b03aec22",
+      "size_bytes": 88734200
+    },
+    "windows-x86_64": {
+      "name": "Cleora_0.4.0_x64-setup.exe",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_x64-setup.exe",
+      "sha256": "afdfdc84506ccf68e997e5ed7e00037f884194146174f9507d63a08105e40d16",
+      "size_bytes": 7527537
+    },
+    "macos-aarch64": {
+      "name": "Cleora_0.4.0_aarch64.dmg",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_aarch64.dmg",
+      "sha256": "acd4fecbc9d788eed9a983bf338abe5a832d9bae52ca3b1ce9316a91b7314138",
+      "size_bytes": 12319065
+    },
+    "macos-x86_64": {
+      "name": "Cleora_0.4.0_x64.dmg",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_x64.dmg",
+      "sha256": "0b1ed3c199043b662c08a8e75df5d574781a6d3ef9711190f66cbceac7e54a23",
+      "size_bytes": 12568257
+    }
+  }
+}

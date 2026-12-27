@@ -234,7 +234,7 @@ function slimProduct(p: Product, keepFull: boolean): Product {
     };
   }
   const latestRelease = p.releases.length
-    ? (p.slug === "dear-diary" && p.releases[0]?.platform === "Android"
+    ? ((p.slug === "dear-diary" && p.releases[0]?.platform === "Android") || p.slug === "cleora"
         ? p.releases.slice(0, 1)
         : [...p.releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1)
       ).map((r) => ({

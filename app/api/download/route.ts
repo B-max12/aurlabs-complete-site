@@ -1,5 +1,6 @@
 import { readContent, clientIp, rateLimit } from "@/lib/server";
 import { syncDearDiaryProduct } from "@/lib/dear-diary-release";
+import { syncCleoraProduct } from "@/lib/cleora-release";
 import { sql } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -43,7 +44,7 @@ async function handle(req: Request, count: boolean) {
   let product;
   try {
     const raw = (await readContent()).products.find((p) => p.slug === slug);
-    product = raw ? syncDearDiaryProduct(raw) : undefined;
+    product = raw ? syncCleoraProduct(syncDearDiaryProduct(raw)) : undefined;
   } catch {
     return back("/" + slug);
   }

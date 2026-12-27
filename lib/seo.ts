@@ -41,6 +41,9 @@ const latestRelease = (p: Product) => {
   if (p.slug === "dear-diary" && p.releases[0]?.platform === "Android") {
     return p.releases[0];
   }
+  if (p.slug === "cleora" && p.releases[0]) {
+    return p.releases[0];
+  }
   return [...p.releases].sort((a, b) => b.date.localeCompare(a.date))[0];
 };
 
