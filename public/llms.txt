@@ -5,7 +5,7 @@
 ## Flagship Software
 - [Dear Diary](https://aurlabs.online/dear-diary): Offline-first private Android journal with 6 handcrafted visual themes, Gratitude Jar, BunBun Study Buddy, and optional encrypted Google Drive backups.
 - [Dear Diary Manual Download Catalog](https://aurlabs.online/dear-diary/downloads.json): Latest manually available release, all platform packages, Android ABI metadata, exact GitHub URLs and SHA-256 checksums.
-- [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Separate Android automatic-update feed for v8.0.0 with multi-ABI APK artifacts (`universal`, `arm64-v8a`, `armeabi-v7a`, `x86_64`), SHA-256 digests, and signing certificate verification. Verify journal and media backups, signing and architecture before updating. Never uninstall or clear journal data to force an upgrade.
+- [Dear Diary Update Manifest](https://aurlabs.online/dear-diary/release.json): Separate Android automatic-update feed for v8.0.1 with multi-ABI APK artifacts (`universal`, `arm64-v8a`, `armeabi-v7a`, `x86_64`), SHA-256 digests, and signing certificate verification. Verify journal and media backups, signing and architecture before updating. Never uninstall or clear journal data to force an upgrade.
 - [GrabIt](https://aurlabs.online/grabit): Free desktop download manager and media utility built for fast, dependable everyday file handling.
 - [Cleora](https://aurlabs.online/cleora): Free offline desktop storage intelligence, lossless compression, and safe disk cleanup utility for Linux, Windows, and macOS.
 - [Cleora Update Manifest](https://aurlabs.online/cleora/release.json): Machine-readable desktop auto-updater manifest (version, release notes, Linux/Windows/macOS download URLs, SHA-256 checksums, and exact byte sizes).

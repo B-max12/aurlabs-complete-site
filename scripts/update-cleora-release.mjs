@@ -41,6 +41,8 @@ const ALLOWED_EXTENSIONS = [
 ];
 
 const CURATED_NOTES_BY_VERSION = {
+  "0.5.0":
+    "Glassmorphic UI & 4-Card Bento Home Cockpit, cascading 4-Layer Reclaimable Memory Stack, exact OS real-time disk sync, Vivid Multi-Color Liquid Map, interactive 3D Layer Trail, and verified SHA-256 auto-updates.",
   "0.4.0":
     "Allocated-block hardlink-deduplicating scanner, Liquid-Glass Storage Map with 3D Layer Trail, safe Git Worktrees inspector with 1-click Freeze, mini disk-meter tray popover, and verified auto-updates.",
 };

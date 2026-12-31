@@ -1,74 +1,74 @@
 {
   "packageId": "com.yourname.deardiary",
-  "versionName": "8.0.0",
-  "versionCode": 19,
-  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-universal.apk",
-  "sha256": "430121e0ead349029b66c54c07d4dbfa07b0b6928f6e22819aad91a55cd06291",
-  "sizeBytes": 183853466,
+  "versionName": "8.0.1",
+  "versionCode": 20,
+  "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android-universal.apk",
+  "sha256": "808746211f32804e85a6a6fe44c3b1433472afad538fa70a38033d132aa02111",
+  "sizeBytes": 183935614,
   "signingCertSha256": "2630e9f89c2397a77bc1b74270776be016559c183b675a905d83dc6bc6393635",
   "minAndroidSdk": 26,
-  "changelog": "Dear Diary v8.0.0 — complete multi-platform milestone release with verified multi-ABI Android in-app updater, 6 handcrafted Sanctuary UIs, Wax Seal Studio, Gratitude Jar, BunBun Study Buddy, and instant Safina.",
+  "changelog": "Added Gmail / Google Drive backup setup step before Choose a UI during onboarding, plus verified multi-ABI Android in-app updater, 6 handcrafted Sanctuary UIs, Wax Seal Studio, Gratitude Jar, BunBun Study Buddy, and instant Safina.",
   "artifacts": {
     "universal": {
       "abi": "universal",
-      "versionCode": 19,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-universal.apk",
-      "sha256": "430121e0ead349029b66c54c07d4dbfa07b0b6928f6e22819aad91a55cd06291",
-      "sizeBytes": 183853466
+      "versionCode": 20,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android-universal.apk",
+      "sha256": "808746211f32804e85a6a6fe44c3b1433472afad538fa70a38033d132aa02111",
+      "sizeBytes": 183935614
     },
     "arm64-v8a": {
       "abi": "arm64-v8a",
-      "versionCode": 2019,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-arm64-v8a.apk",
-      "sha256": "1442fe2c1c16aa79e958cb6dea2547baed6d670e80b628f332b4cf2eee93831f",
-      "sizeBytes": 120540683
+      "versionCode": 2020,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android-arm64-v8a.apk",
+      "sha256": "d300d9999c46028dbfec7f267df953eccfcb297cf6aecdc2b2d8a7c0954613ae",
+      "sizeBytes": 120606451
     },
     "armeabi-v7a": {
       "abi": "armeabi-v7a",
-      "versionCode": 1019,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-armeabi-v7a.apk",
-      "sha256": "59289894186e34fd526b538dd60917d5a4c5203fb5adb0794bf6aa849e4fc12d",
-      "sizeBytes": 119777357
+      "versionCode": 1020,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android-armeabi-v7a.apk",
+      "sha256": "5d4ea82da99df084832c43a6eb028f3a35ac8f7ac8c465c4e4663cf898edeef2",
+      "sizeBytes": 119793969
     },
     "x86_64": {
       "abi": "x86_64",
-      "versionCode": 4019,
-      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android-x86_64.apk",
-      "sha256": "49af6557fb78106b0a6618ade3eba781d200e93885f0ebe41db894b1d21d7c4a",
-      "sizeBytes": 122019484
+      "versionCode": 4020,
+      "apkUrl": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android-x86_64.apk",
+      "sha256": "565506e5c2d1c27590888f213e0d2569c53cd0dd2396c87ba5ffe79455b75660",
+      "sizeBytes": 122019716
     }
   },
   "packages": {
     "android.aab": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-android.aab",
-      "sha256": "08fa9f39e93af8b985069bc75b532f41233e89babd6e3072b6417958b5605190",
-      "sizeBytes": 176375575
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-android.aab",
+      "sha256": "9810d92eba98333e15cb91111a6f026be7d89f5c4e7e9799b4273daf916567b0",
+      "sizeBytes": 176403754
     },
     "windows-x86_64-portable.zip": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-windows-x86_64-portable.zip",
-      "sha256": "00aef66500c8506d3c60fb949e986f9a1e65878309e8e3151f89519bba49e543",
-      "sizeBytes": 102069745
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-windows-x86_64-portable.zip",
+      "sha256": "4fd17a8339c5aeb2de6db4488cf0be0b4a157f0d10fa9e467291271ffd8d2e84",
+      "sizeBytes": 102069466
     },
     "linux-x86_64.tar.gz": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-linux-x86_64.tar.gz",
-      "sha256": "6ee18e65286d4245f2685762c1d305bcd04c302c8c9d2eaef8165927419e1804",
-      "sizeBytes": 98492583
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-linux-x86_64.tar.gz",
+      "sha256": "e013da9020a7fcd7b8b2aca83a55972230bfb6c96b4b0581093fa702872690b6",
+      "sizeBytes": 98537634
     },
     "macos-arm64.dmg": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-macos-arm64.dmg",
-      "sha256": "1edd309ec2f9cb04ef8800b63384a939ccf02ad04f70452ce205c52c35e61d8a",
-      "sizeBytes": 128102312
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-macos-arm64.dmg",
+      "sha256": "12fbc489df17758519f19b0aaacf684d0b7cd2e6cb372f3b6338020141ad128c",
+      "sizeBytes": 127944633
     },
     "macos-arm64.zip": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-macos-arm64.zip",
-      "sha256": "c3b846e7d5441c79474e5e980f27947782cefacdc760ba6854559bcd0fd63c76",
-      "sizeBytes": 115649214
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-macos-arm64.zip",
+      "sha256": "f472671438e66f234ddc52eba67f6eca7fcf55a1ccf3546e4f3a0ee2465b671e",
+      "sizeBytes": 115655841
     },
     "ios-unsigned.ipa": {
-      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.0/dear-diary-v8.0.0-ios-unsigned.ipa",
-      "sha256": "0bf54481d94c0f46a410e7375dae4d25d38f6c8fde2ebf630ac941380d21746d",
-      "sizeBytes": 103780266
+      "url": "https://github.com/B-max12/dear_diary/releases/download/v8.0.1/dear-diary-v8.0.1-ios-unsigned.ipa",
+      "sha256": "80a1be807043794012cd50538cfceb7769d2ff624d9b2383eeb4f0d763ab96c8",
+      "sizeBytes": 103783505
     }
   },
-  "releaseDate": "2026-12-27"
+  "releaseDate": "2026-12-31"
 }

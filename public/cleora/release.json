@@ -1,32 +1,32 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "release_url": "https://aurlabs.online/cleora",
-  "release_notes": "Allocated-block hardlink-deduplicating scanner, Liquid-Glass Storage Map with 3D Layer Trail, safe Git Worktrees inspector with 1-click Freeze, mini disk-meter tray popover, and verified auto-updates.",
-  "published_at": "2026-12-27T04:14:42Z",
+  "release_notes": "Glassmorphic UI & 4-Card Bento Home Cockpit, cascading 4-Layer Reclaimable Memory Stack, exact OS real-time disk sync, Vivid Multi-Color Liquid Map, interactive 3D Layer Trail, and verified SHA-256 auto-updates.",
+  "published_at": "2026-12-30T23:45:32Z",
   "artifacts": {
     "linux-x86_64": {
-      "name": "Cleora_0.4.0_amd64.AppImage",
-      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_amd64.AppImage",
-      "sha256": "467717b51f2051e9efa0f161e6f463389889f984cf8aa0797de088e9b03aec22",
-      "size_bytes": 88734200
+      "name": "Cleora_0.5.0_amd64.AppImage",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.5.0/Cleora_0.5.0_amd64.AppImage",
+      "sha256": "1fc594fc5b74f356cab50d6fae2fc3ff75ec99b06dc69129f73b4b16a48ff6a3",
+      "size_bytes": 88807928
     },
     "windows-x86_64": {
-      "name": "Cleora_0.4.0_x64-setup.exe",
-      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_x64-setup.exe",
-      "sha256": "afdfdc84506ccf68e997e5ed7e00037f884194146174f9507d63a08105e40d16",
-      "size_bytes": 7527537
+      "name": "Cleora_0.5.0_x64-setup.exe",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.5.0/Cleora_0.5.0_x64-setup.exe",
+      "sha256": "15b5555a5eb5f3bbecbf223a7779eca8a01646273d190a55a7ab7de48b940a2d",
+      "size_bytes": 7588848
     },
     "macos-aarch64": {
-      "name": "Cleora_0.4.0_aarch64.dmg",
-      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_aarch64.dmg",
-      "sha256": "acd4fecbc9d788eed9a983bf338abe5a832d9bae52ca3b1ce9316a91b7314138",
-      "size_bytes": 12319065
+      "name": "Cleora_0.5.0_aarch64.dmg",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.5.0/Cleora_0.5.0_aarch64.dmg",
+      "sha256": "43aeb25cb0ef604b5c1757f04f8f2cdfd11b6fcd60262e44ee27bac343755b28",
+      "size_bytes": 12433975
     },
     "macos-x86_64": {
-      "name": "Cleora_0.4.0_x64.dmg",
-      "url": "https://github.com/B-max12/Cleora/releases/download/v0.4.0/Cleora_0.4.0_x64.dmg",
-      "sha256": "0b1ed3c199043b662c08a8e75df5d574781a6d3ef9711190f66cbceac7e54a23",
-      "size_bytes": 12568257
+      "name": "Cleora_0.5.0_x64.dmg",
+      "url": "https://github.com/B-max12/Cleora/releases/download/v0.5.0/Cleora_0.5.0_x64.dmg",
+      "sha256": "1a1b17840a9f011323938848eed7327d329be0019d12827fc44de1af87141307",
+      "size_bytes": 12696600
     }
   }
 }
