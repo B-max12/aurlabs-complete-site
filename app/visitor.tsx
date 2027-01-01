@@ -48,10 +48,12 @@ const MicrosoftIcon = () => (
 );
 
 const PROVIDERS: [Provider, string, () => ReactNode][] = [
-  ["github", "Continue with GitHub", GithubIcon],
   ["google", "Continue with Google", GoogleIcon],
+  ["github", "Continue with GitHub", GithubIcon],
   ["azure", "Continue with Microsoft", MicrosoftIcon],
 ];
+
+const POPUP_SEEN_KEY = "aur-welcome-popup-v2";
 
 function SignInDialog({ onClose }: { onClose: () => void }) {
   const [known, setKnown] = useState<KnownVisitor | null>(() => getKnownVisitor());
@@ -157,7 +159,7 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
                 className={mode === "start" ? "active" : ""}
                 onClick={() => setMode("start")}
               >
-                Get started
+                Sign up
               </button>
               <button
                 type="button"
@@ -170,12 +172,12 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <h2 id="visitor-title">
-              {mode === "start" ? "Get started with Aur Labs" : "Sign in to Aur Labs"}
+              {mode === "start" ? "Join Aur Labs" : "Log in to Aur Labs"}
             </h2>
             <p className="visitor-lead">
               {mode === "start"
-                ? "Join with GitHub, Google, Microsoft, or email to star repositories directly and prefill forms."
-                : "Sign in to your Aur Labs account to star projects on GitHub and pick up where you left off."}
+                ? "Sign up free with Google, GitHub, Microsoft, or email to get update alerts, star projects, and prefill downloads."
+                : "Sign in to your Aur Labs account to pick up right where you left off."}
             </p>
           </>
         )}
@@ -277,6 +279,21 @@ export function AccountMenu() {
       if (n) {
         setNotice(n);
         window.setTimeout(() => setNotice(null), 6000);
+        return;
+      }
+      if (!getVisitor() && !location.pathname.startsWith("/admin")) {
+        try {
+          if (sessionStorage.getItem(POPUP_SEEN_KEY) !== "1") {
+            sessionStorage.setItem(POPUP_SEEN_KEY, "1");
+            window.setTimeout(() => {
+              if (!getVisitor() && !location.pathname.startsWith("/admin") && !document.querySelector('[role="dialog"]')) {
+                setDialog(true);
+              }
+            }, 1100);
+          }
+        } catch {
+          /* ignore */
+        }
       }
     });
   }, []);

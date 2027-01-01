@@ -2285,6 +2285,7 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                 <div className="category-tabs">
                   {[
                     ["all", "All messages"],
+                    ["download", "Downloads"],
                     ["join", "Applications"],
                     ["contact", "Contact"],
                     ["notify", "Release alerts"],
@@ -2317,7 +2318,15 @@ export default function Admin({ initial }: { initial: SiteContent }) {
                         <span>
                           <b>
                             {item.name}
-                            <small>{item.kind === "join" ? "Application" : item.kind === "notify" ? "Release alert" : "Message"}</small>
+                            <small>
+                              {item.kind === "download"
+                                ? "Download"
+                                : item.kind === "join"
+                                  ? "Application"
+                                  : item.kind === "notify"
+                                    ? "Release alert"
+                                    : "Message"}
+                            </small>
                           </b>
                           <span>{item.email}</span>
                           <em>

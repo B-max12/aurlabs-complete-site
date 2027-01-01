@@ -3866,3 +3866,133 @@ html[data-theme="dark"] .winter-colony-chip {
     animation: none !important;
   }
 }
+
+
+/* ============================================================================
+   PRE-DOWNLOAD USER SURVEY MODAL (COUNTRY, CITY, GMAIL, REFERRAL SOURCE)
+   ============================================================================ */
+.dl-gate-dialog {
+  width: min(490px, 100%);
+}
+.dl-gate-file-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--st-wash);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.dl-gate-file-chip > span {
+  font-weight: 600;
+  color: #8d6613;
+}
+html[data-theme="dark"] .dl-gate-file-chip > span {
+  color: #e4ba64;
+}
+.dl-gate-file-chip > code {
+  font-size: 12px;
+  color: var(--ink);
+  word-break: break-all;
+}
+.dl-gate-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dl-gate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.dl-gate-field label,
+.dl-gate-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dl-gate-field label svg,
+.dl-gate-label svg {
+  color: #8d6613;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .dl-gate-field label svg,
+html[data-theme="dark"] .dl-gate-label svg {
+  color: #e4ba64;
+}
+.dl-source-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+.dl-source-chip {
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.dl-source-chip:hover {
+  border-color: #8d6613;
+  background: var(--st-wash);
+}
+.dl-source-chip.selected {
+  background: linear-gradient(135deg, #a67817 0%, #8d6613 65%, #6b4d0e 100%);
+  color: #fdf9f4;
+  border-color: #73530f;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -6px rgba(141, 102, 19, 0.55);
+}
+.dl-gate-submit,
+.dl-gate-direct-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  text-decoration: none;
+}
+.dl-gate-done {
+  text-align: center;
+  padding-top: 6px;
+}
+.dl-gate-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  color: #2f7d4c;
+  background: rgba(47, 125, 76, 0.12);
+}
+html[data-theme="dark"] .dl-gate-done-icon {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+}
+.dl-gate-done h2 {
+  padding-right: 0;
+}
+.dl-gate-done .dl-gate-file-chip {
+  justify-content: center;
+}
+@media (max-width: 520px) {
+  .dl-gate-row {
+    grid-template-columns: 1fr;
+  }
+}

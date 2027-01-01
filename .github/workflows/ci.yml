@@ -36,6 +36,7 @@ jobs:
           node tests/dear-diary-release.mjs
           node tests/cleora-release.mjs
           node tests/winter-snow.mjs
+          node tests/download-gate-and-welcome.mjs
           node tests/seo-audit-fixes.mjs
       - name: Production build
         run: pnpm build

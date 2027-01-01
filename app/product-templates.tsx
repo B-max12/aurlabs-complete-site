@@ -73,6 +73,7 @@ import { GitHubStarButton, resolveProductGitHubRepo } from "./github-star";
 import { VideoSection } from "./video-player";
 import { ReleaseNotify } from "./release-notify";
 import { RichProse } from "./rich-prose";
+import { interceptDownloadClick } from "./components/download-gate";
 import {
   Header,
   Footer,
@@ -196,6 +197,16 @@ function CleoraHeroDownloadBlock({
             href={primary.artifact.url}
             rel="noopener noreferrer"
             className="button orange"
+            onClick={(e) =>
+              interceptDownloadClick(e, {
+                productSlug: product.slug,
+                productName: product.name,
+                version: release.version,
+                platform: primaryMeta.os,
+                fileName: primary.artifact.name,
+                downloadUrl: primary.artifact.url,
+              })
+            }
           >
             <Download size={18} />
             Download Cleora for {primaryMeta.os}
@@ -250,6 +261,16 @@ function CleoraHeroDownloadBlock({
                 href={artifact.url}
                 rel="noopener noreferrer"
                 className={isPrimary ? "cleora-os-btn primary" : "cleora-os-btn"}
+                onClick={(e) =>
+                  interceptDownloadClick(e, {
+                    productSlug: product.slug,
+                    productName: product.name,
+                    version: release.version,
+                    platform: meta.os,
+                    fileName: artifact.name,
+                    downloadUrl: artifact.url,
+                  })
+                }
               >
                 <span className="cleora-os-title">
                   <Download size={14} aria-hidden="true" />
@@ -382,6 +403,16 @@ function DearDiaryHeroDownloadBlock({
           href={release.apkUrl}
           rel="noopener noreferrer"
           className="button orange"
+          onClick={(e) =>
+            interceptDownloadClick(e, {
+              productSlug: product.slug,
+              productName: product.name,
+              version: release.versionName,
+              platform: "Android",
+              fileName: fileNameOf(release.apkUrl),
+              downloadUrl: release.apkUrl,
+            })
+          }
         >
           <Download size={18} />
           Download Dear Diary for Android
@@ -730,7 +761,21 @@ function PrimaryCtaBlock({
     <div className="pl-cta-wrap">
       <div className="pl-cta">
         {idx >= 0 ? (
-          <a href={downloadHref(product, idx)} rel="nofollow" className="button orange">
+          <a
+            href={downloadHref(product, idx)}
+            rel="nofollow"
+            className="button orange"
+            onClick={(e) =>
+              interceptDownloadClick(e, {
+                productSlug: product.slug,
+                productName: product.name,
+                version: product.releases[idx].version,
+                platform: product.releases[idx].platform,
+                fileName: fileNameOf(product.releases[idx].url),
+                downloadUrl: downloadHref(product, idx),
+              })
+            }
+          >
             <Download size={18} />
             {labelPrefix} {product.releases[idx].platform}
           </a>
@@ -1030,6 +1075,16 @@ function ProductOverviewAndDownloads({
                     href={directHref}
                     className="button dark"
                     rel={isDirectManifestDownload ? "noopener noreferrer" : "nofollow"}
+                    onClick={(e) =>
+                      interceptDownloadClick(e, {
+                        productSlug: product.slug,
+                        productName: product.name,
+                        version: release.version,
+                        platform: release.platform,
+                        fileName,
+                        downloadUrl: directHref,
+                      })
+                    }
                   >
                     <Download size={16} />
                     {product.slug === "dear-diary" && release.platform === "Android"
@@ -1344,6 +1399,16 @@ export function MobileAppTemplate({
                   href={dearDiaryRelease.apkUrl}
                   rel="noopener noreferrer"
                   className="store-badge"
+                  onClick={(e) =>
+                    interceptDownloadClick(e, {
+                      productSlug: activeProduct.slug,
+                      productName: activeProduct.name,
+                      version: dearDiaryRelease.versionName,
+                      platform: "Android",
+                      fileName: fileNameOf(dearDiaryRelease.apkUrl),
+                      downloadUrl: dearDiaryRelease.apkUrl,
+                    })
+                  }
                 >
                   <Download size={24} />
                   <div>
@@ -1374,6 +1439,16 @@ export function MobileAppTemplate({
                     href={downloadHref(activeProduct, androidIdx)}
                     rel="nofollow"
                     className="store-badge"
+                    onClick={(e) =>
+                      interceptDownloadClick(e, {
+                        productSlug: activeProduct.slug,
+                        productName: activeProduct.name,
+                        version: activeProduct.releases[androidIdx].version,
+                        platform: "Android",
+                        fileName: fileNameOf(activeProduct.releases[androidIdx].url),
+                        downloadUrl: downloadHref(activeProduct, androidIdx),
+                      })
+                    }
                   >
                     <Download size={24} />
                     <div>
@@ -1387,6 +1462,16 @@ export function MobileAppTemplate({
                     href={downloadHref(activeProduct, iosIdx)}
                     rel="nofollow"
                     className="store-badge"
+                    onClick={(e) =>
+                      interceptDownloadClick(e, {
+                        productSlug: activeProduct.slug,
+                        productName: activeProduct.name,
+                        version: activeProduct.releases[iosIdx].version,
+                        platform: "iOS",
+                        fileName: fileNameOf(activeProduct.releases[iosIdx].url),
+                        downloadUrl: downloadHref(activeProduct, iosIdx),
+                      })
+                    }
                   >
                     <Download size={24} />
                     <div>
